@@ -225,7 +225,8 @@ function start(ex, p) {
   const e = EX[ex], b = body(p);
   return e.k * b.smm * (LEVEL[p.level] ?? .8) * (LAYOFF[p.layoff] ?? 1) * segment(p, e.grp, b.ffm);
 }
-const STEP = { bar: [2.5, 20], db: [2, 2], cable: [2.5, 2.5], stack: [5, 5], plate: [5, 10], carry: [2, 4], neck: [1.25, 1.25], ball: [1, 3] };
+// Smallest plate is 2.5kg and both sides are always loaded the same, so a barbell moves in 5kg steps.
+const STEP = { bar: [5, 20], db: [2, 2], cable: [2.5, 2.5], stack: [5, 5], plate: [5, 10], carry: [2, 4], neck: [2.5, 2.5], ball: [1, 3] };
 const step = ex => EX[ex].inc || (STEP[EX[ex].type] || [0])[0];
 function round(ex, w) {
   const s = STEP[EX[ex].type]; if (!s) return 0;
@@ -263,11 +264,11 @@ function calibration(ex, p, hist, now) {
 }
 // Heaviest loadable weight that still allows the lowest target reps. The "4+" answer is open-ended, so it counts as 5.
 function raise(ex, s, g) {
-  const top = Math.max(s.w + STEP[EX[ex].type][0], round(ex, s.w * 1.15));
+  const st = s.w + STEP[EX[ex].type][0], top = Math.max(EX[ex].type === 'bar' ? round(ex, st) : st, round(ex, s.w * 1.15));
   return Math.max(s.w, Math.min(top, round(ex, forReps(e1rm(s.w, s.r, s.rir >= 4 ? 5 : s.rir), g.lo, g.rir))));
 }
 const MAXREP = 30; // light loads build muscle about as well up to ~30 reps, so a coarse dumbbell rack adds reps first
-/* Returns {w, r, why}. why: first | calib | up | reps | hold | down | back | body | fixed */
+/* Returns {w, r, why}. why: first | calib | up | reps | neck | hold | down | back | body | fixed */
 function suggest(ex, p, hist, g, now) {
   const e = EX[ex], l = last(ex, hist); now = now || (hist.length ? hist[hist.length - 1].date : Date.now());
   if (e.type === 'round') return { w: 0, r: g.lo, why: 'fixed' };
@@ -281,9 +282,11 @@ function suggest(ex, p, hist, g, now) {
     const c = calibration(ex, p, hist, now);
     return { w: round(ex, forReps(start(ex, p) * (c ?? 1) * (c ? .95 : .9), g.lo + 1, g.rir)), r: g.lo, why: c ? 'calib' : 'first' };
   }
-  const w = l.sets[l.sets.length - 1].w, up = n => { const s = step(ex); return Math.max(round(ex, w + s * n), w + STEP[e.type][0]); };
+  const w = l.sets[l.sets.length - 1].w, up = n => { const s = step(ex); return e.type === 'bar' ? round(ex, w + s * n) : Math.max(round(ex, w + s * n), w + STEP[e.type][0]); };
   const rirs = l.sets.map(s => s.rir ?? g.rir), rir = Math.min(...rirs);
   if (now - l.date > 21 * DAY) return { w: Math.min(w, round(ex, w * .9)), r: g.lo, why: 'back' };
+  // one plate up is a big jump for the neck, so reps go to 30 first
+  if (e.type === 'neck' && Math.min(...reps) >= g.hi && Math.min(...reps) < MAXREP && rir >= 1) return { w, r: Math.min(...reps) + 1, why: 'neck' };
   if (['carry', 'neck', 'ball'].includes(e.type)) return Math.min(...reps) >= g.hi && rir >= 1 ? { w: up(1), r: g.lo, why: 'up' } : { w, r: more(), why: 'hold' };
   const changed = l.lo ? l.lo !== g.lo || l.hi !== g.hi : (Math.max(...reps) < g.lo && rir >= 2) || Math.min(...reps) > g.hi + 2;
   if (changed) return { w: round(ex, forReps(best(l), g.lo + 1, g.rir)), r: g.lo, why: 'calib' };
@@ -709,7 +712,7 @@ const day = () => (S.next[program().id] || 0) % program().days.length;
 const plan = (pid = program().id, di = day()) => C.build(pid, di, { minutes: S.minutes, cond: S.cond, pain: S.pain, noEquip: S.set.noEquip, done: S.done[pid] || 0, nodeload: !S.set.deload, cardio: S.mode === 'gym' && S.cardio, custom: S.custom[pid + ':' + di] });
 const unsaved = () => window.claude ? 0 : S.hist.filter(h => h.date > (S.backup || 0)).length;
 const sugg = i => C.suggest(i.ex, S.profile, S.hist, i, now());
-const WHY = { first: '몸 수치로 잡은 첫 무게예요. 첫 세트 뒤 바로 맞춰 드려요.', calib: '다른 기록에서 계산한 무게예요.', up: '지난번에 여유가 있어서 무게를 올렸어요.', hold: '지난번과 같은 무게로 한 번 더 해 봐요.', reps: '한 칸 위 무게는 아직 무거워서 횟수를 먼저 늘려요. 20회가 넘으면 1회 남을 때까지 해요.', down: '지난번이 버거워서 조금 낮췄어요.', back: '오래 쉬었으니 10% 낮춰 다시 시작해요.', body: '지난번보다 한 번 더 해 봐요.', fixed: '시간에 맞춰 진행해요.' };
+const WHY = { first: '몸 수치로 잡은 첫 무게예요. 첫 세트 뒤 바로 맞춰 드려요.', calib: '다른 기록에서 계산한 무게예요.', up: '지난번에 여유가 있어서 무게를 올렸어요.', hold: '지난번과 같은 무게로 한 번 더 해 봐요.', reps: '한 칸 위 무게는 아직 무거워서 횟수를 먼저 늘려요. 20회가 넘으면 1회 남을 때까지 해요.', neck: '목은 원판 한 칸이 커서 횟수를 먼저 늘려요. 힘이 남을 때 멈추세요.', down: '지난번이 버거워서 조금 낮췄어요.', back: '오래 쉬었으니 10% 낮춰 다시 시작해요.', body: '지난번보다 한 번 더 해 봐요.', fixed: '시간에 맞춰 진행해요.' };
 const whyText = (i, p) => p.why === 'first' && !C.loaded(i.ex) ? '처음 하는 운동이에요. 자세부터 익혀요.' : p.why === 'first' && ['neck', 'ball'].includes(C.EX[i.ex].type) ? '아주 가볍게 시작해요.' : WHY[p.why];
 
 /* ---------- sound, voice, screen ---------- */
@@ -983,7 +986,7 @@ const PROOF = [
     ['키우려는 근육은 일주일 10세트 이상', '선수 몸매 루틴에서 등·옆어깨·승모·목이 여기에 들어가요. 가슴과 다리는 6세트쯤이라 천천히 늘거나 유지돼요.', [['ACSM 2026 입장문', 41843416], ['Pelland 2026', 41343037]]],
     ['1~3회 남기고 멈추기', '훈련한 사람이 끝까지 한 다리와 1~2회 남긴 다리는 근육이 비슷하게 자랐어요.', [['Refalo 2024', 38393985]]],
     ['한 근육을 며칠에 나눠도 총 세트가 같으면 비슷', '그래서 빠진 날이 있어도 그 주 세트만 채우면 돼요.', [['Schoenfeld 2019', 30558493]]],
-    ['횟수를 채우고 나서 무게 올리기', '횟수를 늘린 쪽과 무게를 늘린 쪽의 근육 성장이 비슷했어요.', [['Plotkin 2022', 36199287]]],
+    ['횟수를 채우고 나서 무게 올리기', '횟수를 늘린 쪽과 무게를 늘린 쪽의 근육 성장이 비슷했어요. 바벨은 양쪽에 2.5kg씩, 모두 5kg 단위로만 올려요. 한 칸이 너무 크면 횟수를 더 늘린 뒤 올려요.', [['Plotkin 2022', 36199287]]],
     ['가벼운 무게도 한계 가까이 하면 자란다', '작은 덤벨은 30회까지 늘린 뒤 올려요. 이 결과는 한계까지 한 연구라서 20회가 넘으면 1회만 남기세요.', [['Schoenfeld 2017', 28834797], ['Lopez 2021', 33433148]]],
     ['세트 사이 60초 넘게 쉬기', '60초보다 길게 쉬는 쪽이 조금 나았고, 90초가 넘으면 차이가 거의 없었어요. 큰 운동은 무게를 지키려고 더 길게 쉬어요.', [['Singer 2024', 39205815]]],
     ['목은 따로 해야 굵어진다', '스쿼트·데드리프트·로우만 한 사람은 목이 안 자랐고, 목 뒤로 펴기를 주 3번 더한 사람은 자랐어요. 대학생 22명, 12주짜리 작은 연구예요.', [['Conley 1997', 9189733]]],
