@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오늘운동"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#1b56c4">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
-<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#121315);--card:light-dark(#f0f1f3,#1e2024);--ink:light-dark(#17191c,#f2f3f5);--sub:light-dark(#5b616a,#a5abb5);--line:light-dark(#d9dce0,#33363c);--prop:light-dark(#c3c8cf,#4a4f58);--fig:light-dark(#2b2e33,#e6e8eb);--figfar:light-dark(#8d929a,#858b95);--acc:#e0382d;--iron:light-dark(#50555d,#aab0ba);--plate:#2f6fd0;--mode:#1b56c4;--onmode:#fff;--soft:light-dark(#e5edfb,#1b2740);--modetext:light-dark(#1b56c4,#8db4ff)}
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#121315);--card:light-dark(#f0f1f3,#1e2024);--ink:light-dark(#17191c,#f2f3f5);--sub:light-dark(#5b616a,#a5abb5);--line:light-dark(#d9dce0,#33363c);--prop:light-dark(#c3c8cf,#4a4f58);--fig:light-dark(#2b2e33,#e6e8eb);--figfar:light-dark(#8d929a,#858b95);--acc:#e0382d;--iron:light-dark(#50555d,#aab0ba);--plate:#2f6fd0;--mode:#1b56c4;--onmode:#fff;--soft:light-dark(#e5edfb,#1b2740);--modetext:light-dark(#1b56c4,#8db4ff);--err:light-dark(#b3261e,#ffa79f);--out:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body.mma{--mode:#c3202c;--soft:light-dark(#fbe7e6,#3a1c1e);--modetext:light-dark(#b81c28,#ff9a94)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -14,13 +14,13 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 28px}
-h1{font-size:32px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}h2{font-size:20px;line-height:1.3;margin:28px 0 10px;font-weight:750}h3{font-size:16px;margin:0}p{margin:0}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}h2{font-size:20px;line-height:1.3;margin:28px 0 10px;font-weight:750}h3{font-size:16px;margin:0}p{margin:0}
 small,.s{font-size:14px;color:var(--sub)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:var(--card);border-radius:12px;min-height:44px;padding:9px 14px;font-weight:650;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--modetext);outline-offset:2px}
-button:active{opacity:.7}button:disabled{opacity:.35}
-.go{background:var(--mode);color:var(--onmode);width:100%;min-height:60px;font-size:19px;font-weight:800;border-radius:16px}
+button:disabled{opacity:.35}
+.go{background:var(--mode);color:var(--onmode);width:100%;min-height:60px;font-size:20px;font-weight:800;border-radius:16px}
 .plain{background:none;padding:8px 6px;color:var(--modetext)}
 .hero{background:var(--mode);color:#fff;margin:0 -18px;padding:calc(18px + env(safe-area-inset-top)) 18px 22px}
 .hero small,.hero .s{color:#ffffffd9}
@@ -29,40 +29,45 @@ button:active{opacity:.7}button:disabled{opacity:.35}
 .hero .go{background:#fff;color:var(--mode);margin-top:18px}
 .row{display:flex;align-items:center;gap:10px}.row>.x{flex:1}.wrap{display:flex;flex-wrap:wrap;gap:8px}
 .chip[aria-pressed=true]{background:var(--mode);color:#fff}
-.prog{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px 16px;font-weight:500;border:2px solid transparent}.prog b{font-size:17px}.prog[aria-pressed=true]{border-color:var(--mode);background:var(--soft)}
+.prog{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px 16px;font-weight:500;border:2px solid transparent}.prog b{font-size:16px}.prog[aria-pressed=true]{border-color:var(--mode);background:var(--soft)}
 ul{list-style:none;padding:0;margin:0}li.ex{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}li.ex svg{width:62px;height:62px;flex:none;background:var(--card);border-radius:12px}li.ex b{display:block;line-height:1.3}
 li.ex .w{text-align:right;font-weight:750;white-space:nowrap}
 nav{display:flex;border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--bg)}nav button{flex:1;background:none;color:var(--sub);font-size:14px;padding:4px;display:grid;justify-items:center;gap:1px}nav button[aria-current=page]{color:var(--modetext)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 6px}.top .x{flex:1;text-align:center}
 .bar{height:5px;background:var(--card);margin:0 18px;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mode)}
 .fig{background:var(--card);border-radius:20px;display:flex;justify-content:center;margin:10px 0 14px;position:relative}.fig svg{height:clamp(170px,27vh,250px);width:auto;max-width:100%}.fig.two svg{width:48%}
-.name{display:flex;align-items:flex-start;gap:8px}.name h1{font-size:26px;flex:1}
-.why{color:var(--modetext);font-weight:650;font-size:15px;margin:4px 0 12px}
+.name{display:flex;align-items:flex-start;gap:8px}.name h1{flex:1}
+.why{color:var(--modetext);font-weight:650;margin:4px 0 12px}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.sets span{padding:5px 10px;border-radius:9px;background:var(--card);font-size:14px;font-weight:650;color:var(--sub)}.sets .ok{background:var(--soft);color:var(--modetext)}.sets .now{background:var(--ink);color:var(--bg)}
-.cnt{margin:0 0 6px;font-size:18px}.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-bottom:12px}.ck>*{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:14px;background:var(--card);border:2px solid transparent;color:var(--ink);text-align:center;min-height:74px;opacity:1}.ck i{font-style:normal;font-weight:800;font-size:20px;line-height:1;width:36px;height:36px;display:grid;place-content:center;border-radius:50%;border:2.5px solid var(--sub);color:var(--sub)}.ck small{font-size:13px;font-weight:650;color:var(--sub);white-space:nowrap}.ck .now{border-color:var(--mode)}.ck .now i{border-color:var(--mode);color:var(--modetext)}.ck .ok{background:var(--soft)}.ck .ok i{background:var(--mode);border-color:var(--mode);color:#fff}.ck .ok small{color:var(--modetext)}
+.cnt{margin:0 0 6px;font-size:20px}.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-bottom:12px}.ck>*{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:14px;background:var(--card);border:2px solid transparent;color:var(--ink);text-align:center;min-height:74px;opacity:1}.ck i{font-style:normal;font-weight:800;font-size:20px;line-height:1;width:36px;height:36px;display:grid;place-content:center;border-radius:50%;border:2.5px solid var(--sub);color:var(--sub)}.ck small{font-size:14px;font-weight:650;color:var(--sub);white-space:nowrap}.ck .now{border-color:var(--mode)}.ck .now i{border-color:var(--mode);color:var(--modetext)}.ck .ok{background:var(--soft)}.ck .ok i{background:var(--mode);border-color:var(--mode);color:#fff}.ck .ok small{color:var(--modetext)}.tick{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .rest .ck{margin:10px 0 0}.rest .ck>*{background:#ffffff1f;min-height:0;border:0}.rest .ck i{border-color:#ffffff80;color:#fff}.rest .ck .ok i{background:#fff;border-color:#fff;color:var(--mode)}.rest .ck small{color:#fff}
 .step{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;background:var(--card);border-radius:18px;padding:8px;margin-bottom:8px}.step button{height:58px;font-size:28px;background:var(--bg);border-radius:14px;padding:0;line-height:1}
-.step label{display:flex;justify-content:center;align-items:baseline;gap:4px;font-weight:700;color:var(--sub)}.step input{width:4.1ch;border:0;background:none;text-align:right;font-size:42px;line-height:1;font-weight:800;color:var(--ink);padding:0;border-radius:8px}
+.step label{display:flex;justify-content:center;align-items:baseline;gap:4px;font-weight:700;color:var(--sub)}.step input{width:4.1ch;border:0;background:none;text-align:right;font-size:44px;line-height:1;font-weight:800;color:var(--ink);padding:0;border-radius:8px}
 .plates{display:flex;align-items:center;gap:3px;min-height:44px;margin:2px 0 10px}.plates i{width:15px;border-radius:4px;border:1px solid #0004}.plates .stick{height:7px;width:34px;background:var(--iron);border:0;border-radius:3px}.plates small{margin-left:8px}
-ol{margin:0;padding-left:22px}ol li{padding:3px 0}.warn{background:var(--card);border-radius:12px;padding:11px 14px;margin-top:10px;font-size:15px}
+ol{margin:0;padding-left:22px}ol li{padding:3px 0}.warn{background:var(--card);border-radius:12px;padding:11px 14px;margin-top:10px}
 .foot-act{padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .rest{flex:1;display:flex;flex-direction:column;background:var(--mode);color:#fff;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
-.ring{position:relative;width:min(62vw,33vh,270px);margin:12px auto}.ring svg{display:block;width:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:#ffffff38;stroke-width:9}.ring circle+circle{stroke:#fff;stroke-linecap:round}.ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:58px;font-weight:800;line-height:1;letter-spacing:-.03em}
-.rest button{background:#ffffff2b;color:#fff}.rest button[aria-pressed=true],.rest .go{background:#fff;color:var(--mode)}.rest .rir{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 14px}.rest .rir button{font-size:21px;min-height:54px;padding:0}.rest small{color:#ffffffe0}
+.ring{position:relative;width:min(62vw,33vh,270px);margin:12px auto}.ring svg{display:block;width:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:#ffffff38;stroke-width:9}.ring circle+circle{stroke:#fff;stroke-linecap:round}.ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:60px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.rest button{background:#ffffff2b;color:#fff}.rest button[aria-pressed=true],.rest .go{background:#fff;color:var(--mode)}.rest .rir{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 4px}.ends{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:12px}.rest .rir button{font-size:20px;min-height:54px;padding:0}.rest small{color:#ffffffe0}
 .next{background:#ffffff1f;border-radius:16px;padding:12px 16px;margin:auto 0 12px}.next b{font-size:20px}
-.big{font-size:96px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.04em;margin:14px 0}
-.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.stat div{background:var(--card);border-radius:16px;padding:13px 8px;text-align:center}.stat b{display:block;font-size:25px;line-height:1.2;font-weight:800}
-.vol{display:grid;grid-template-columns:74px 1fr 34px;gap:10px;align-items:center;font-size:15px;padding:4px 0}.vol div{height:14px;background:linear-gradient(90deg,var(--card) 0 50%,var(--soft) 50% 100%);border-radius:4px;overflow:hidden}.vol i{display:block;height:100%;background:var(--mode)}.vol b{text-align:right}
+.big{font-size:60px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.04em;margin:14px 0}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.stat div{background:var(--card);border-radius:16px;padding:13px 8px;text-align:center}.stat b{display:block;font-size:28px;line-height:1.2;font-weight:800}
+.vol{display:grid;grid-template-columns:74px 1fr 34px;gap:10px;align-items:center;padding:4px 0}.vol div{height:14px;background:linear-gradient(90deg,var(--card) 0 50%,var(--soft) 50% 100%);border-radius:4px;overflow:hidden}.vol i{display:block;height:100%;background:var(--mode)}.vol b{text-align:right}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px}.cal span{aspect-ratio:1;display:grid;place-content:center;border-radius:50%}.cal .d{background:var(--mode);color:#fff;font-weight:750}.cal .t{outline:2px solid var(--ink)}.cal em{font-style:normal;color:var(--sub)}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:block;font-size:14px;color:var(--sub);font-weight:600}.form .w2{grid-column:1/-1}
-input[type=text],.form input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--bg);font-size:17px;color:var(--ink);margin-top:4px;min-height:48px}textarea{min-height:76px;resize:vertical}
+input[type=text],.form input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--bg);font-size:16px;color:var(--ink);margin-top:4px;min-height:48px}textarea{min-height:76px;resize:vertical}
 details{border-top:1px solid var(--line);padding:4px 0}summary{padding:12px 0;font-weight:700;cursor:pointer;min-height:44px}
 .sheet{position:fixed;inset:0;background:#0009;z-index:5;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
-.toast{position:fixed;left:18px;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:14px;font-weight:650;z-index:9;text-align:center}
-.ed{border-bottom:1px solid var(--line);padding:12px 0}.ed .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.ed label{font-size:13px;color:var(--sub)}.ed input{padding:8px;font-size:16px;min-height:44px}.ico{width:44px;padding:0;flex:none}
-.chart{width:100%;height:150px;display:block}.chart text{font-size:12px;fill:var(--sub)}
+.toast{position:fixed;left:18px;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:14px;font-weight:650;z-index:9;text-align:center}.toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;margin:-8px 0 -8px 6px}
+.err{display:block;color:var(--err);font-weight:650;margin-top:4px}.form input[aria-invalid=true]{border-color:var(--err)}
+.roll{white-space:nowrap}.roll i{font-style:normal;display:inline-block;position:relative}.roll i::before{content:attr(data-o);position:absolute;inset:0;opacity:0}
+.ed{border-bottom:1px solid var(--line);padding:12px 0}.ed .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.ed label{font-size:14px;color:var(--sub)}.ed input{padding:8px;font-size:16px;min-height:44px}.ico{width:44px;padding:0;flex:none}
+.chart{width:100%;height:150px;display:block}.chart text{font-size:14px;fill:var(--sub)}
 a{color:var(--modetext);font-weight:650}
-@media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .14s var(--out)}button:active{transform:scale(.96)}
+.new i{animation:pop .34s var(--out)}.new .tick path{stroke-dasharray:24;animation:tick .3s .08s var(--out) both}@keyframes pop{from{transform:scale(.6)}60%{transform:scale(1.12)}}@keyframes tick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.roll i[data-o]{animation:rise .42s calc(var(--n)*45ms + 60ms) var(--out) backwards}.roll i[data-o]::before{animation:gone .2s calc(var(--n)*45ms) ease-out backwards}@keyframes rise{from{transform:translateY(.55em)}}@keyframes gone{from{opacity:.7;transform:translateY(-.55em)}to{opacity:0;transform:translateY(-1.1em)}}
+.sheet>div{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}
 .rest .fig{background:var(--bg);margin:4px 0 12px;flex:0 1 auto}.rest .fig svg{height:clamp(110px,22vh,210px)}.next svg{width:84px;height:84px;flex:none;background:var(--bg);border-radius:14px}
 </style><style>svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg .floor{stroke:var(--line);stroke-width:2}svg .prop,svg .wheel{stroke:var(--prop);stroke-width:7}svg .wheel{stroke-width:4}svg .box{fill:var(--prop)}
@@ -340,6 +345,25 @@ function volume(hist, now) {
   }
   return v;
 }
+/* What the user's own log says. Only sessions without a gap over 21 days are compared, and only from the 4th one on. */
+function habits(hist, now) {
+  const by = {}, days = {}, drop = [], skip = []; let tracked = 0;
+  for (const h of hist) if (h.date <= now && now - h.date < 90 * DAY) {
+    for (const it of h.items) { const b = EX[it.ex] ? best(it) : 0; if (b) (by[it.ex] = by[it.ex] || []).push([h.date, b]); }
+    if (Array.isArray(h.skip)) (days[h.pid + ':' + h.di] = days[h.pid + ':' + h.di] || []).push(h.skip);
+  }
+  for (const ex in by) {
+    let v = by[ex]; for (let i = v.length - 1; i > 0; i--) if (v[i][0] - v[i - 1][0] > 21 * DAY) { v = v.slice(i); break; }
+    if (v.length < 4 || now - v[v.length - 1][0] > 21 * DAY) continue; tracked++;
+    const [a, b, c, d] = v.slice(-4).map(x => x[1]), pct = Math.round((1 - (c + d) / (a + b)) * 100); if (pct >= 5) drop.push({ ex, pct });
+  }
+  for (const k in days) { const l = days[k].slice(-4); for (const ex of new Set(l.flat())) { const n = l.filter(x => x.includes(ex)).length; if (EX[ex] && n >= 2 && !skip.some(x => x.ex === ex)) skip.push({ ex, n, of: l.length }); } }
+  return { tracked, kept: tracked - drop.length, drop: drop.sort((a, b) => b.pct - a.pct), skip: skip.sort((a, b) => b.n - a.n) };
+}
+/* Characters of the new number; o = the old character it replaces. The shared beginning has no o and stays still. */
+function digits(from, to) {
+  let same = true; return [...String(to)].map((c, i) => { const o = String(from)[i] ?? ''; if (o !== c) same = false; return same ? { c } : { c, o }; });
+}
 function imbalance(p) {
   const out = [];
   for (const [n, x, y] of [['팔', p.armL, p.armR], ['다리', p.legL, p.legR]]) {
@@ -348,7 +372,7 @@ function imbalance(p) {
   }
   return out;
 }
-const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, imbalance, num, clamp, STEP };
+const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, habits, digits, imbalance, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Moving exercise figures. Joints come from two-bone IK so limb length never changes.
@@ -370,9 +394,9 @@ const L = { // lying on a bench, head to the left
 const FIGS = {
 squat: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [107, 52] }, { h: [72, 126], t: 42, f: [100, 160], w: [112, 102] }], eq: 'barback' },
 goblet: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [116, 56] }, { h: [74, 127], t: 28, f: [100, 160], w: [112, 102] }], eq: 'dbv' },
-legpress: { p: [{ h: [70, 134], t: -48, f: [102, 108], w: [74, 140], to: [108, 97] }, { h: [70, 134], t: -48, f: [124, 86], w: [74, 140], to: [130, 75] }], eq: 'sled', set: '<path class="prop" d="M28 104L74 148H92M60 146V164M96 164L172 92"/>' },
+legpress: { p: [{ h: [70, 134], t: -48, f: [102, 108], w: [70, 137], to: [108, 97] }, { h: [70, 134], t: -48, f: [124, 86], w: [70, 137], to: [130, 75] }], eq: 'sled', set: '<path class="prop" d="M28 104L74 148H92M60 146V164M96 164L172 92"/>' },
 bulgarian: { p: [{ h: [96, 92], t: 8, f: [116, 160], f2: [40, 126], w: [104, 93] }, { h: [86, 122], t: 14, f: [116, 160], f2: [40, 126], w: [99, 126] }], eq: 'db', set: '<path class="prop" d="M18 134H56M26 134V164M48 134V164"/>' },
-lunge: { p: [{ h: [98, 87], t: 3, f: [104, 160], f2: [94, 160], w: [102, 90] }, { h: [95, 118], t: 5, f: [128, 160], f2: [62, 156], w: [101, 120] }], eq: 'db' },
+lunge: { p: [{ h: [98, 87], t: 3, f: [104, 160], f2: [94, 160], w: [102, 90] }, { h: [95, 118], t: 5, f: [128, 160], f2: [62, 156], w: [101, 120] }], eq: 'db', lift: 14 },
 legext: { p: [{ h: [82, 118], t: -12, th: 88, sh: -5, w: [88, 118] }, { h: [82, 118], t: -12, th: 88, sh: 82, w: [88, 118] }], eq: 'pad', set: chair },
 legcurl: { p: [{ h: [82, 118], t: -12, th: 88, sh: 72, w: [88, 118] }, { h: [82, 118], t: -12, th: 88, sh: -28, w: [88, 118] }], eq: 'padb', set: chair },
 hipthrust: { p: [{ h: [92, 148], t: -47, f: [140, 160], w: [94, 138] }, { h: [104, 119], t: -90, f: [140, 160], w: [100, 108] }], eq: 'barhip', set: '<path class="prop" d="M22 128H66M30 128V164M58 128V164"/>' },
@@ -385,7 +409,7 @@ dbbench: { p: [{ ...L, w: [66, 70] }, { ...L, w: [74, 108] }], eq: 'db', set: be
 incdb: { p: [{ h: [110, 122], t: -60, f: [146, 160], w: [78, 52] }, { h: [110, 122], t: -60, f: [146, 160], w: [84, 92] }], eq: 'db', set: inc },
 chestpress: { p: [{ h: [84, 122], t: -6, f: [122, 160], w: [98, 84] }, { h: [84, 122], t: -6, f: [122, 160], w: [126, 80] }], eq: 'grip', set: chairLow },
 pushup: { p: [{ h: [92, 131], t: 69, f: [22, 158], w: [137, 161] }, { h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }], eq: '' },
-plyopush: { p: [{ h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }, { h: [90, 124], t: 62, f: [22, 158], w: [136, 146] }], eq: '' },
+plyopush: { p: [{ h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }, { h: [88.4, 124], t: 62, f: [22, 158], w: [135, 146] }], eq: '' },
 ohp: { p: [{ h: [100, 86], t: 0, f: [100, 160], w: [111, 40] }, { h: [100, 86], t: 3, f: [100, 160], w: [103, -8] }], eq: 'bar' },
 dbsp: { v: 'f', p: [{ y: 116, w: [36, 58], f: [18, 160] }, { y: 116, w: [22, 22], f: [18, 160] }], eq: 'dbh', set: '<path class="prop" d="M84 58V122M116 58V122M74 126H126M100 126V164"/>', eb: 1 },
 lateral: { v: 'f', p: [{ y: 86, w: [25, 88], f: [12, 160] }, { y: 86, w: [64, 38], f: [12, 160] }], eq: 'dbh', eb: -1 },
@@ -398,7 +422,7 @@ csrow: { p: [{ h: [76, 112], t: 46, f: [64, 160], w: [122, 126] }, { h: [76, 112
 cablerow: { p: [{ h: [68, 128], t: 12, f: [136, 134], w: [122, 96] }, { h: [68, 128], t: -4, f: [136, 134], w: [86, 104] }], eq: 'cable', at: [188, 100], set: '<path class="prop" d="M46 138H104M60 138V164M142 120V150"/>' },
 dbrow: { p: [{ h: [70, 98], t: 78, f: [60, 160], f2: [80, 160], w: [114, 136], w2: [128, 134] }, { h: [70, 98], t: 78, f: [60, 160], f2: [80, 160], w: [92, 104], w2: [128, 134] }], eq: 'db', set: '<path class="prop" d="M102 140H176M112 140V164M166 140V164"/>' },
 latpull: { v: 'f', p: [{ y: 116, w: [42, 28], f: [18, 160] }, { y: 116, w: [38, 74], f: [18, 160] }], eq: 'barh', at: [100, -26], eb: 1, set: '<path class="prop" d="M74 126H126M100 126V164"/>' },
-pullup: { v: 'f', p: [{ y: 84, w: [34, -8], f: [8, 154] }, { y: 50, w: [34, -8], f: [8, 120] }], eq: '', eb: 1, set: topbar },
+pullup: { v: 'f', p: [{ y: 82, w: [34, -8], f: [8, 152] }, { y: 50, w: [34, -8], f: [8, 120] }], eq: '', eb: 1, set: topbar },
 shrug: { v: 'f', p: [{ y: 86, w: [25, 90], f: [12, 160], sy: 3 }, { y: 86, w: [25, 80], f: [12, 160], sy: -7 }], eq: 'dbh', eb: -1 },
 bbshrug: { v: 'f', p: [{ y: 86, w: [25, 90], f: [12, 160], sy: 3 }, { y: 86, w: [25, 80], f: [12, 160], sy: -7 }], eq: 'barlong', eb: -1 },
 curl: { p: [{ ...stand, ua: 0, fa: 12 }, { ...stand, ua: 10, fa: 142 }], eq: 'bar' },
@@ -406,7 +430,7 @@ inccurl: { p: [{ h: [108, 124], t: -42, f: [146, 160], ua: -4, fa: 6 }, { h: [10
 pushdown: { p: [{ h: [98, 86], t: 8, f: [100, 160], ua: 4, fa: 118 }, { h: [98, 86], t: 8, f: [100, 160], ua: 0, fa: 6 }], eq: 'cable', at: [134, -22] },
 ohtri: { p: [{ h: [98, 88], t: 14, f: [116, 160], f2: [80, 160], ua: 160, fa: 262 }, { h: [98, 88], t: 14, f: [116, 160], f2: [80, 160], ua: 158, fa: 160 }], eq: 'cable', at: [14, 8] },
 extrot: { v: 'f', p: [{ y: 86, w: [2, 64], w2: [-26, 88], f: [12, 160] }, { y: 86, w: [46, 62], w2: [-26, 88], f: [12, 160] }], eq: 'cable1', at: [16, 62], eb: -1, elbow: [22, 64] },
-plank: { p: [{ h: [96, 145], t: 80, f: [22, 158], w: [164, 161] }, { h: [96, 143], t: 80, f: [22, 158], w: [164, 161] }], eq: '' },
+plank: { p: [{ h: [95.4, 145], t: 80, f: [22, 158], w: [164, 161] }, { h: [95.2, 143], t: 80, f: [22, 158], w: [164, 161] }], eq: '' },
 pallof: { v: 'f', p: [{ y: 90, w: [3, 62], w2: [-3, 62], f: [18, 160] }, { y: 90, w: [3, 54], w2: [-3, 54], f: [18, 160] }], eq: 'cablep', at: [16, 58], eb: -1 },
 hangknee: { p: [{ h: [100, 87], t: 0, th: 0, sh: 0, w: [100, -8] }, { h: [103, 86], t: -6, th: 108, sh: 8, w: [100, -8] }], eq: '', set: topbar },
 backext: { p: [{ h: [97, 105], t: 128, f: [44, 158], w: [122, 122] }, { h: [97, 105], t: 46, f: [44, 158], w: [128, 92] }], eq: '', set: '<path class="prop" d="M82 122L108 112M96 118V164M32 150L50 164"/>' },
@@ -419,8 +443,8 @@ medslam: { p: [{ h: [100, 86], t: -4, f: [100, 160], w: [104, -6] }, { h: [72, 1
 medrot: { p: [{ h: [84, 94], t: -8, f: [112, 160], f2: [66, 160], w: [58, 84], w2: [58, 84] }, { h: [98, 92], t: 8, f: [112, 160], f2: [70, 158], w: [150, 58], w2: [150, 58] }], eq: 'ball', set: '<path class="prop" d="M186 0V164"/>' },
 farmer: { p: [{ h: [100, 88], t: 2, f: [120, 160], f2: [82, 157], w: [102, 91], w2: [102, 91] }, { h: [100, 86], t: 2, f: [100, 160], f2: [102, 152], w: [102, 89], w2: [102, 89] }, { h: [100, 88], t: 2, f: [82, 157], f2: [120, 160], w: [102, 91], w2: [102, 91] }], eq: 'db' },
 shadow: { p: [guard, { ...guard, t: 10, w: [148, 38] }, guard, { ...guard, h: [98, 90], t: 14, w2: [156, 40] }], loop: 1, eq: '', ms: 700 },
-sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [18, 158], f2: [26, 160], w: [130, 161], w2: [126, 161] }], eq: '', ms: 800 },
-bikeint: { p: [[12, 0], [0, 12], [-12, 0], [0, -12]].map(([x, y]) => ({ h: [76, 78], t: 34, f: [106 + x, 136 + y], f2: [106 - x, 136 - y], w: [136, 66] })), loop: 1, ms: 330, eq: '', set: '<circle class="wheel" cx="156" cy="138" r="24"/><circle class="wheel" cx="106" cy="136" r="12"/><path class="prop" d="M66 88H88M78 88L104 136L156 138L138 66"/>' },
+sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 115], t: 74, f: [24, 150], f2: [28, 153], w: [133, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [14, 157], f2: [15.5, 159], w: [130, 161], w2: [126, 161] }], eq: '', ms: 560, hold: 90, lift: 6 },
+bikeint: { p: [[12, 0], [0, 12], [-12, 0], [0, -12]].map(([x, y]) => ({ h: [78, 80], t: 34, f: [106 + x, 136 + y], f2: [106 - x, 136 - y], w: [136, 66] })), loop: 1, ms: 330, eq: '', set: '<circle class="wheel" cx="156" cy="138" r="24"/><circle class="wheel" cx="106" cy="136" r="12"/><path class="prop" d="M66 88H88M78 88L104 136L156 138L138 66"/>' },
 walk: { p: [{ h: [98, 80], t: 8, f: [120, 146], f2: [80, 153], w: [92, 82], w2: [122, 72] }, { h: [98, 78], t: 8, f: [100, 151], f2: [102, 144], w: [106, 82], w2: [106, 82] }, { h: [98, 80], t: 8, f: [80, 153], f2: [120, 146], w: [122, 72], w2: [92, 82] }], eq: '', set: '<path class="prop" d="M40 164L164 144M164 144V70L148 66"/>' },
 };
 const mix = (a, b, k) => { const o = {}; for (const i in a) { const x = a[i], y = b[i] ?? x; o[i] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : x + (y - x) * k; } return o; };
@@ -488,9 +512,13 @@ function foot(X) { // toes: flat on the floor, or in line with the shin when the
   return [f[0] + 10 * Math.cos(a), f[1] + 10 * Math.sin(a)];
 }
 const ease = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
-function pose(g, k) { const m = g.p.length, a = Math.floor(k), f = k - a; return mix(g.p[a % m], g.p[(a + 1) % m], f); }
+function pose(g, k) {
+  const m = g.p.length, a = Math.floor(k), f = k - a, A = g.p[a % m], B = g.p[(a + 1) % m], q = mix(A, B, f);
+  if (g.lift) for (const i of ['f', 'f2']) if (q[i] && Math.abs(A[i][0] - B[i][0]) > 8) q[i][1] -= 4 * f * (1 - f) * g.lift; // a stepping foot leaves the floor
+  return q;
+}
 function at(g, ms) {
-  const m = g.p.length, seg = g.ms || 1150, hold = g.loop ? 0 : 260, u = seg + hold; let i = Math.floor(ms / u), f = Math.min(1, (ms % u) / seg);
+  const m = g.p.length, seg = g.ms || 1150, hold = g.loop ? 0 : g.hold ?? 260, u = seg + hold; let i = Math.floor(ms / u), f = Math.min(1, (ms % u) / seg);
   if (g.loop) return (i % m) + (g.ms < 500 ? f : ease(f));
   const c = 2 * (m - 1); i %= c; return i < m - 1 ? i + ease(f) : c - i - ease(f);
 }
@@ -502,7 +530,7 @@ function play(el, id) {
   const me = live = {}; (function loop(t) { if (live !== me || !s.isConnected) return; if (t - prev > 30) { prev = t; s.innerHTML = frame(id, at(g, Math.max(0, t - t0))); } requestAnimationFrame(loop); })(t0);
 }
 function stop() { live = null; }
-const api = { FIGS, svg, play, stop, frame };
+const api = { FIGS, LEN: { T, U, F, H, S }, pose, ik, svg, play, stop, frame };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Fig = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Saves to: iPhone app file (native bridge) > private artifact database > this browser. */
@@ -576,7 +604,10 @@ const buzz = k => { Store.native({ type: 'haptic', kind: k || 'light' }) || navi
 function speak(t) { if (!S.set.voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u); } catch { } }
 async function awake(on) { if (Store.native({ type: 'awake', on })) return; try { if (on && !lock) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => lock = null); } else if (!on) { await lock?.release(); lock = null; } } catch { } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.active) { awake(true); draw(); } });
-function toast(t) { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 3800); }
+function toast(t, act, label) { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; if (act) { const b = document.createElement('button'); b.dataset.a = act; b.textContent = label; e.append(b); } document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), act ? 7000 : 3800); }
+const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.4"/></svg>';
+/* Only the changed digits move. The final number is plain text from the start, so nothing depends on the animation. */
+const roll = (from, to) => { let n = 0; return `<span class="roll">${C.digits(from, to).map(d => d.o === undefined ? d.c : `<i data-o="${d.o}" style="--n:${n++}">${d.c}</i>`).join('')}</span>`; };
 
 /* ---------- screens ---------- */
 const seg = (name, list, cur) => `<div class="seg" role="group">${list.map(([v, t]) => `<button data-a="${name}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
@@ -625,7 +656,7 @@ const count = i => `${Math.min(i.sets.length, i.n)}/${i.n}${word(i)}`;
 function checks(i, tap) {
   const n = Math.max(i.n, i.sets.length), d = i.sets.length;
   return `<div class="ck" role="group" aria-label="${n}${word(i)} 중 ${d}${word(i)} 완료">${Array.from({ length: n }, (_, k) => {
-    const s = i.sets[k], c = s ? 'ok' : k === d ? 'now' : '', body = `<i>${s ? '✓' : k + 1}</i><small>${s ? setText(i, s) : k === d && tap ? '눌러서 체크' : word(i)}</small>`;
+    const s = i.sets[k], c = s ? (view.pop && k === d - 1 ? 'ok new' : 'ok') : k === d ? 'now' : '', body = `<i>${s ? TICK : k + 1}</i><small>${s ? setText(i, s) : k === d && tap ? '눌러서 체크' : word(i)}</small>`;
     return tap ? `<button class="${c}" data-a="check" data-v="${k}" aria-pressed="${!!s}" aria-label="${k + 1}${word(i)} ${s ? '완료, 누르면 체크 풀기' : '체크'}" ${k > d ? 'disabled' : ''}>${body}</button>` : `<span class="${c}">${body}</span>`;
   }).join('')}</div>`;
 }
@@ -643,7 +674,7 @@ function workout() {
   return `${head}<main><div class="fig" id="fig"></div>
   <div class="name"><h1>${e.name}</h1><button data-a="swap">바꾸기</button></div>
   <p class="why">${wm ? '웜업부터 해요. 근육을 깨우는 가벼운 세트예요.' : whyText(i, i.plan)}</p>${setsView(i)}
-  ${full ? `<p class="warn">목표 세트를 모두 끝냈어요.</p>` : wm ? `<div class="big" style="font-size:52px">${kg(wm.w)} × ${wm.r}회</div>` : loadStep + (e.type === 'round' ? `<div class="big" style="font-size:52px">${say(i.lo)}</div>` : stepper('r', i.cur.r, sec ? '초' : '회', sec ? '시간' : '횟수'))}
+  ${full ? `<p class="warn">목표 세트를 모두 끝냈어요.</p>` : wm ? `<div class="big">${kg(wm.w)} × ${wm.r}회</div>` : loadStep + (e.type === 'round' ? `<div class="big">${say(i.lo)}</div>` : stepper('r', i.cur.r, sec ? '초' : '회', sec ? '시간' : '횟수'))}
   ${plateView(i)}
   <p class="s">${[e.uni ? '한쪽씩 양쪽 모두' : '', wtext(i.ex, 1).startsWith('한 손') ? '무게는 한 손 기준' : '', '목표 ' + reps(i), i.rest ? '휴식 ' + say(i.rest) : ''].filter(Boolean).join(' · ')}</p>
   ${l ? `<p class="s">지난번(${new Date(l.date).getMonth() + 1}/${new Date(l.date).getDate()}) ${l.sets.map(s => (s.w ? kg(s.w) + '×' : '') + s.r).join(', ')}</p>` : ''}
@@ -661,8 +692,8 @@ function restView() {
   const A = S.active, r = A.rest, i = A.items[r.from], n = upNext(), e = C.EX[n.ex], s = i.sets[i.sets.length - 1], w = warmNow(n), ask = !r.warm && s && C.unit(i.ex) === 'rep' && C.EX[i.ex].grp !== 'power';
   return `<div class="rest"><p style="text-align:center;font-weight:700">${r.warm ? '웜업 완료' : `${EXN(i.ex)} ${count(i)} 완료`} · 휴식</p>${r.warm ? '' : checks(i)}${ring()}
   <div class="row" style="justify-content:center"><button data-a="rest-15">−15초</button><button data-a="rest15">+15초</button><button data-a="undo">방금 세트 취소</button></div>
-  ${ask ? `<p style="margin-top:18px;font-weight:700">몇 회 더 할 수 있었나요?</p><div class="rir">${[0, 1, 2, 3, 4].map(v => `<button data-a="rir" data-v="${v}" aria-pressed="${s.asked && s.rir === v}">${v}${v === 4 ? '+' : ''}</button>`).join('')}</div>${r.msg ? `<p>${r.msg}</p>` : ''}` : ''}
-  <div class="next row">${Fig.svg(n.ex, .9)}<div style="flex:1"><small>${n === i ? '다음 세트' : '다음 운동'}</small><br><b>${e.name}</b><br>${w ? '웜업 ' + kg(w.w) + ' × ' + w.r + '회' : [wtext(n.ex, n.cur.w), e.type === 'round' ? say(n.lo) : C.unit(n.ex) === 'sec' ? say(n.cur.r) : n.cur.r + '회'].filter(Boolean).join(' × ')}</div></div>
+  ${ask ? `<p style="margin-top:18px;font-weight:700">몇 회 더 할 수 있었나요?</p><div class="rir" role="group" aria-label="더 할 수 있었던 횟수">${[0, 1, 2, 3, 4].map(v => `<button data-a="rir" data-v="${v}" aria-pressed="${s.asked && s.rir === v}">${v}${v === 4 ? '+' : ''}</button>`).join('')}</div><p class="ends">${r.msg || '<small>더는 못 함</small><small>많이 남음</small>'}</p>` : ''}
+  <div class="next row">${Fig.svg(n.ex, .9)}<div style="flex:1"><small>${n === i ? '다음 세트' : '다음 운동'}</small><br><b>${e.name}</b><br>${w ? '웜업 ' + kg(w.w) + ' × ' + w.r + '회' : [view.roll && n === i ? wtext(n.ex, n.cur.w).replace(kg(n.cur.w), roll(...view.roll) + 'kg') : wtext(n.ex, n.cur.w), e.type === 'round' ? say(n.lo) : C.unit(n.ex) === 'sec' ? say(n.cur.r) : n.cur.r + '회'].filter(Boolean).join(' × ')}</div></div>
   <button class="go" data-a="skip">바로 시작</button></div>`;
 }
 function clockView() {
@@ -672,7 +703,7 @@ function clockView() {
 }
 const isLast = () => S.active.items.every(x => x.sets.length >= x.n);
 function complete(r, w) {
-  const A = S.active, i = cur(); i.sets.push({ w: C.loaded(i.ex) ? w ?? i.cur.w : 0, r, rir: i.rir, t: now() }); buzz('heavy'); afterSet(A.idx, false);
+  const A = S.active, i = cur(); i.sets.push({ w: C.loaded(i.ex) ? w ?? i.cur.w : 0, r, rir: i.rir, t: now() }); view.pop = 1; buzz('heavy'); afterSet(A.idx, false);
 }
 function afterSet(from, warm) {
   const A = S.active, i = A.items[from]; let to = from;
@@ -703,7 +734,7 @@ function finish() {
   Store.native({ type: 'cancel' }); awake(false); S.active = null;
   if (!items.length) { save(); toast('기록한 세트가 없어 저장하지 않았어요.'); return draw(); }
   const pr = items.filter(i => { const l = Math.max(0, ...S.hist.flatMap(h => h.items).filter(x => x.ex === i.ex).map(C.best)), b = C.best(i); return l && b > l * 1.001; }).map(i => i.ex);
-  const h = { date: A.start, pid: A.pid, di: A.di, title: A.title, mode: A.mode, min: Math.max(1, Math.round((Math.max(...A.items.flatMap(i => i.sets.map(s => s.t))) - A.start) / 60000)), deload: A.deload, items };
+  const h = { date: A.start, pid: A.pid, di: A.di, title: A.title, mode: A.mode, min: Math.max(1, Math.round((Math.max(...A.items.flatMap(i => i.sets.map(s => s.t))) - A.start) / 60000)), deload: A.deload, items, skip: A.items.filter(i => !i.sets.length && !i.cardio && !items.some(x => x.ex === i.ex)).map(i => i.ex) };
   S.hist.push(h); S.done[A.pid] = (S.done[A.pid] || 0) + 1; S.next[A.pid] = (A.di + 1) % C.PROGRAMS.find(p => p.id === A.pid).days.length;
   view.sum = { h, pr }; speak('수고하셨습니다'); save(); draw();
 }
@@ -715,6 +746,13 @@ function summary() {
 }
 
 /* ---------- log ---------- */
+function habitView() {
+  const b = C.habits(S.hist, now()); if (!b.tracked && !b.skip.length) return '';
+  const fast = C.pace(S.bodylog)?.state === 'fast';
+  return `<h2>기록이 말해 주는 것</h2>${b.tracked ? `<p>네 번 넘게 한 운동 ${b.tracked}개 중 <b>${b.kept}개</b>는 드는 힘이 그대로거나 올랐어요.${b.kept === b.tracked ? ' 살을 빼는 중이라면 근육을 잘 지키고 있다는 신호예요.' : ''}</p>` : ''}
+  ${b.drop.slice(0, 2).map(d => `<p class="warn"><b>${EXN(d.ex)}</b> 최근 두 번이 그 전 두 번보다 ${d.pct}% 약해요. ${fast ? '체중이 너무 빨리 빠지고 있으니 밥을 늘리고 ' : ''}잠과 단백질부터 챙겨 보세요.</p>`).join('')}
+  ${b.skip.slice(0, 2).map(d => `<p class="warn"><b>${EXN(d.ex)}</b> 최근 ${d.of}번 중 ${d.n}번 건너뛰었어요. 편집에서 앞으로 옮기거나 다른 운동으로 바꿔 보세요.</p>`).join('')}`;
+}
 function log() {
   const m = view.month || new Date(new Date().getFullYear(), new Date().getMonth(), 1), days = new Set(S.hist.map(h => dkey(h.date))), first = m.getDay(), n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   const v = C.volume(S.hist, now()), order = ['가슴', '등', '어깨 앞', '어깨 옆', '어깨 뒤', '승모', '이두', '삼두', '대퇴사두', '햄스트링', '둔근', '종아리', '복근', '목'];
@@ -724,6 +762,7 @@ function log() {
   ${S.hist.length ? '' : '<p class="warn">첫 운동을 마치면 달력, 부위별 세트, 무게 그래프가 여기에 쌓여요.</p>'}
   <div class="row" style="margin-top:18px"><button class="ico" data-a="mon" data-v="-1" aria-label="지난달">‹</button><b style="flex:1;text-align:center">${m.getFullYear()}년 ${m.getMonth() + 1}월</b><button class="ico" data-a="mon" data-v="1" aria-label="다음 달">›</button></div>
   <div class="cal" style="margin-top:8px">${'일월화수목금토'.split('').map(d => `<em>${d}</em>`).join('')}${'<i></i>'.repeat(first)}${Array.from({ length: n }, (_, k) => { const d = dkey(new Date(m.getFullYear(), m.getMonth(), k + 1)); return `<span class="${days.has(d) ? 'd' : ''} ${d === dkey(now()) ? 't' : ''}">${k + 1}</span>`; }).join('')}</div>
+  ${habitView()}
   <h2>최근 7일 부위별 세트</h2><p class="s" style="margin-bottom:8px">막대가 가운데를 넘으면 주 10세트, 끝까지 차면 20세트예요. 근육을 키울 때 흔히 권하는 범위입니다. 보조로 쓰인 근육은 반 세트로 셌어요.</p>
   ${order.map(k => `<div class="vol"><span>${k}</span><div><i style="width:${Math.min(100, (v[k] || 0) * 5)}%"></i></div><b>${v[k] || 0}</b></div>`).join('')}
   ${ex ? `<h2>무게 변화</h2><select data-in="chart" id="chart-ex" aria-label="운동 고르기">${exs.map(x => `<option value="${x}" ${x === ex ? 'selected' : ''}>${EXN(x)}</option>`).join('')}</select>${chart(S.hist.flatMap(h => h.items.filter(i => i.ex === ex && C.best(i)).map(i => [h.date, C.best(i)])), '추정 1회 최대 무게')}` : ''}
@@ -732,14 +771,16 @@ function log() {
 }
 function chart(p, label) {
   const W = 340, H = 150, v = p.map(x => x[1]), a = Math.min(...v), b = Math.max(...v), pad = Math.max(1, (b - a) * .15), y = q => 118 - (q - a + pad) / (b - a + 2 * pad) * 96, t0 = p[0][0], t1 = p[p.length - 1][0], x = t => t1 === t0 ? W / 2 : 14 + (t - t0) / (t1 - t0) * (W - 74), d = t => (new Date(t).getMonth() + 1) + '/' + new Date(t).getDate(), e = p[p.length - 1];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} 그래프"><path d="M14 122H${W - 10}" stroke="var(--line)"/><path d="M${p.map(q => x(q[0]).toFixed(1) + ' ' + y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--modetext)" stroke-width="2.5" stroke-linejoin="round"/>${p.map(q => `<circle cx="${x(q[0]).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="4" fill="var(--modetext)"/>`).join('')}<text x="${x(e[0]) + 9}" y="${y(e[1]) + 5}" style="font-size:15px;font-weight:700;fill:var(--ink)">${Math.round(e[1] * 10) / 10}kg</text><text x="14" y="140">${d(t0)}</text>${t1 !== t0 ? `<text x="${x(t1)}" y="140" text-anchor="middle">${d(t1)}</text>` : ''}<text x="14" y="14">${label} (kg)</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} 그래프"><path d="M14 122H${W - 10}" stroke="var(--line)"/><path d="M${p.map(q => x(q[0]).toFixed(1) + ' ' + y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--modetext)" stroke-width="2.5" stroke-linejoin="round"/>${p.map(q => `<circle cx="${x(q[0]).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="4" fill="var(--modetext)"/>`).join('')}<text x="${x(e[0]) + 9}" y="${y(e[1]) + 5}" style="font-size:16px;font-weight:700;fill:var(--ink)">${Math.round(e[1] * 10) / 10}kg</text><text x="14" y="140">${d(t0)}</text>${t1 !== t0 ? `<text x="${x(t1)}" y="140" text-anchor="middle">${d(t1)}</text>` : ''}<text x="14" y="14">${label} (kg)</text></svg>`;
 }
 
 /* ---------- body and settings ---------- */
 const F = [['height', '키 (cm)', 120, 230, 1], ['weight', '몸무게 (kg)', 30, 250, 1], ['age', '나이', 14, 95, 1], ['bf', '체지방률 (%)', 3, 60], ['smm', '골격근량 (kg)', 10, 80]];
 const SEGF = [['armL', '왼팔 (kg)', 1, 9], ['armR', '오른팔 (kg)', 1, 9], ['trunk', '몸통 (kg)', 8, 60], ['legL', '왼다리 (kg)', 3, 22], ['legR', '오른다리 (kg)', 3, 22]];
 const val = k => S.draft[k] ?? S.profile?.[k] ?? window.__profile?.[k] ?? '';
-const field = ([k, t, a, b]) => `<label for="p-${k}">${t}<input id="p-${k}" data-p="${k}" inputmode="decimal" value="${esc(val(k))}"></label>`;
+const bad = k => view.err?.k === k ? `aria-invalid="true" aria-describedby="e-${k}"` : '', errOf = k => view.err?.k === k ? `<small class="err" id="e-${k}">${esc(view.err.t)}</small>` : '';
+const fail = (k, t, id) => { view.err = { k, t }; draw(1); const e = $('#' + id); e?.focus({ preventScroll: true }); e?.scrollIntoView({ block: 'center' }); return 1; }; // stays until the value is fixed
+const field = ([k, t, a, b]) => `<label for="p-${k}">${t}<input id="p-${k}" data-p="${k}" inputmode="decimal" value="${esc(val(k))}" ${bad(k)}>${errOf(k)}</label>`;
 const form = btn => `<div class="form"><label for="p-sex">성별<select id="p-sex" data-p="sex"><option value="m" ${val('sex') !== 'f' ? 'selected' : ''}>남성</option><option value="f" ${val('sex') === 'f' ? 'selected' : ''}>여성</option></select></label>${F.map(field).join('')}
   <label class="w2" for="p-level">운동 경력<select id="p-level" data-p="level">${['처음이에요', '6개월 안팎', '1~3년 꾸준히', '3년 넘게 무겁게'].map((t, i) => `<option value="${i}" ${+(val('level') === '' ? 1 : val('level')) === i ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   <label class="w2" for="p-layoff">최근에 쉰 기간<select id="p-layoff" data-p="layoff">${['꾸준히 했어요', '1~4주', '1~3개월', '3개월 넘게'].map((t, i) => `<option value="${i}" ${+(val('layoff') || 0) === i ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -752,7 +793,7 @@ function goalView() {
   return `<h2>목표: MMA 선수 몸매</h2><div class="stat"><div><b>${g.bf}%</b><small>지금 체지방${g.estimated ? ' 추정' : ''}</small></div><div><b>12~14</b><small>목표 체지방 (%)</small></div><div><b>${Math.round(g.lo)}~${Math.round(g.hi)}</b><small>목표 체중 (kg)</small></div></div>
   <p class="s">${g.done ? '목표 구간에 들어왔어요. 이제 체중을 유지하면서 등·어깨·승모·목을 키워요.' : `근육을 지키면 ${g.left[0]}~${g.left[1]}kg만 빼면 돼요. 일주일에 ${g.pace[0]}~${g.pace[1]}kg씩, 빠르면 ${m[0]}개월, 천천히 빼면 ${m[1]}개월쯤 걸려요. 빼는 동안에는 드는 무게가 그대로면 잘하고 있는 거예요.`}</p>
   ${p && !g.done ? `<p class="warn"><b>최근 일주일에 ${t}</b> ${PACE[p.state]}</p>` : ''}
-  <div class="form" style="margin-top:12px"><label for="wt">아침 체중 (kg)<input id="wt" inputmode="decimal" value="${esc(S.profile.weight)}"></label><button data-a="logw" style="align-self:end;min-height:48px">오늘 체중 적기</button></div>
+  <div class="form" style="margin-top:12px"><label for="wt">아침 체중 (kg)<input id="wt" inputmode="decimal" value="${esc(view.wt ?? S.profile.weight)}" ${bad('wt')}>${errOf('wt')}</label><button data-a="logw" style="align-self:end;min-height:48px">오늘 체중 적기</button></div>
   <p class="s" style="margin-top:6px">일주일에 2~3번, 일어나서 화장실 다녀온 뒤에 재세요. 열흘 넘게 쌓이면 속도를 알려 드려요. 경기 전날 사진 속 선수 몸은 물까지 뺀 순간이라 목표로 삼지 않아요.</p>`;
 }
 function me() {
@@ -786,7 +827,7 @@ function draw(keep) {
   const m = $('main'), top = m && keep ? m.scrollTop : 0, st = $('.sheet>div')?.scrollTop || 0; Fig.stop();
   document.body.classList.toggle('mma', (S.active && !view.min ? S.active.mode : view.sum?.h.mode || S.mode) === 'mma');
   app.innerHTML = (!S.profile ? welcome() : view.sum ? summary() : S.active && !view.min ? workout() : tab === 'log' ? log() : tab === 'me' ? me() : today()) + sheetView();
-  if (top) $('main').scrollTop = top; const sh = $('.sheet>div'); if (sh) sh.scrollTop = st;
+  view.pop = view.roll = 0; if (top) $('main').scrollTop = top; const sh = $('.sheet>div'); if (sh) sh.scrollTop = st;
   const f = $('#fig'); if (f) Fig.play(f, cur().ex); tick();
 }
 
@@ -794,22 +835,23 @@ function draw(keep) {
 const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
 function bump(k, dir) { const i = cur(), e = C.EX[i.ex]; if (k === 'w') { const [s, min] = C.STEP[e.type]; i.cur.w = Math.max(e.light ? 10 : min, Math.round((i.cur.w + dir * s) * 100) / 100); } else i.cur.r = Math.max(1, i.cur.r + dir * (C.unit(i.ex) === 'sec' ? 5 : 1)); }
 const ACT = {
-  mode(v) { S.mode = v; }, pid(v) { S.pid[S.mode] = v; }, day(v) { S.next[program().id] = +v; }, cond(v) { S.cond = +v; }, cardio(v) { S.cardio = +v; }, logw() { const w = parseFloat($('#wt').value.replace(',', '.')); if (!(w >= 30 && w <= 250)) { toast('몸무게를 30~250 사이로 적어 주세요.'); return 1; } S.profile.weight = w; delete S.draft.weight; const l = S.bodylog[S.bodylog.length - 1], b = { date: now(), weight: w, bf: null, smm: null }; if (l && l.bf == null && dkey(l.date) === dkey(b.date)) S.bodylog[S.bodylog.length - 1] = b; else S.bodylog.push(b); toast('오늘 체중을 적었어요.'); }, minutes(v) { S.minutes = +v; }, pain(v) { S.pain = flip(S.pain, v); },
-  tab(v) { tab = v; view.month = null; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
+  mode(v) { S.mode = v; }, pid(v) { S.pid[S.mode] = v; }, day(v) { S.next[program().id] = +v; }, cond(v) { S.cond = +v; }, cardio(v) { S.cardio = +v; }, logw() { const w = parseFloat($('#wt').value.replace(',', '.')); if (!(w >= 30 && w <= 250)) { view.wt = $('#wt').value; return fail('wt', '30~250 사이로 적어 주세요.', 'wt'); } view.err = view.wt = null; S.profile.weight = w; delete S.draft.weight; const l = S.bodylog[S.bodylog.length - 1], b = { date: now(), weight: w, bf: null, smm: null }; if (l && l.bf == null && dkey(l.date) === dkey(b.date)) S.bodylog[S.bodylog.length - 1] = b; else S.bodylog.push(b); toast('오늘 체중을 적었어요.'); }, minutes(v) { S.minutes = +v; }, pain(v) { S.pain = flip(S.pain, v); },
+  tab(v) { tab = v; view.month = view.err = view.wt = null; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
   inc(v) { bump(v, 1); }, dec(v) { bump(v, -1); },
   warm() { const i = cur(); i.wd++; buzz(); afterSet(S.active.idx, true); return 1; }, skipwarm() { cur().wd = cur().warm.length; },
   done() { complete(cur().cur.r); return 1; },
   check(v) {
     const i = cur(); v = +v;
-    if (v < i.sets.length) { i.sets.splice(v, 1); toast(`${v + 1}${word(i)} 체크를 풀었어요.`); return; }
+    if (v < i.sets.length) { view.back = [i, v, i.sets.splice(v, 1)[0]]; toast(`${v + 1}${word(i)} 체크를 풀었어요.`, 'putback', '되돌리기'); return; }
     i.wd = i.warm.length; complete(C.EX[i.ex].type === 'round' ? i.lo : i.cur.r); return 1;
   }, clock() { unlock(); startClock(5); return 1; },
+  putback() { const [i, k, set] = view.back || []; view.back = null; if (set && S.active?.items.includes(i)) i.sets.splice(k, 0, set); },
   clockend() { const c = S.active.clock, r = c.ready ? 0 : Math.round(c.len - (c.end - now()) / 1000); S.active.clock = null; if (r > 0) { complete(r); return 1; } },
   'rest15'() { const r = S.active.rest; r.end += 15000; r.total += 15; r.said = 0; notify(); }, 'rest-15'() { const r = S.active.rest; r.end -= 15000; r.total = Math.max(15, r.total - 15); notify(); }, skip() { endRest(false); return 1; },
   undo() { const A = S.active, r = A.rest, i = A.items[r.from]; if (r.warm) i.wd = Math.max(0, i.wd - 1); else i.sets.pop(); A.idx = r.from; A.rest = null; notify(); },
   rir(v) {
     const r = S.active.rest, i = S.active.items[r.from], s = i.sets[i.sets.length - 1]; s.rir = +v; s.asked = 1; r.msg = '';
-    if (i.sets.length < i.n) { const w = C.nextSet(i.ex, s, i); i.cur.w = w; if (w !== s.w) { i.cur.r = i.lo; r.msg = w > s.w ? `여유가 많아서 다음 세트는 ${kg(w)}으로 올려요.` : `다음 세트는 ${kg(w)}으로 낮춰요.`; } else i.cur.r = i.plan.r; notify(); }
+    if (i.sets.length < i.n) { const w = C.nextSet(i.ex, s, i); if (w !== i.cur.w) view.roll = [i.cur.w, w]; i.cur.w = w; if (w !== s.w) { i.cur.r = i.lo; r.msg = w > s.w ? `여유가 많아서 다음 세트는 ${kg(w)}으로 올려요.` : `다음 세트는 ${kg(w)}으로 낮춰요.`; } else i.cur.r = i.plan.r; notify(); }
   },
   nextex() { const A = S.active, n = A.items.findIndex(x => x.sets.length < x.n); if (n >= 0) A.idx = n; }, list() { sheet = { k: 'list' }; }, sure() { sheet.sure = 1; },
   goto(v) { S.active.idx = +v; sheet = null; }, finish() { sheet = null; finish(); return 1; }, closesum() { view.sum = null; tab = 'today'; },
@@ -836,12 +878,13 @@ const ACT = {
   del(v) { view.del = +v; }, del2(v) { S.hist = S.hist.filter(h => h.date !== +v); view.del = 0; toast('기록을 지웠어요.'); },
   saveprofile() {
     const p = { sex: val('sex') === 'f' ? 'f' : 'm', level: +(val('level') === '' ? 1 : val('level')), layoff: +(val('layoff') || 0) };
-    for (const [k, t, a, b, must] of [...F, ...SEGF]) { const raw = String(val(k)).replace(',', '.').trim(), n = raw === '' ? null : +raw; if (n === null && !must) continue; if (n === null || !(n >= a && n <= b)) { toast(`${t}: ${a}~${b} 사이로 적어 주세요.`); $('#p-' + k)?.focus(); return 1; } p[k] = n; }
-    if (p.smm && p.smm > p.weight * .65) { toast('골격근량이 몸무게에 비해 너무 커요. 결과지를 다시 확인해 주세요.'); return 1; }
+    for (const [k, t, a, b, must] of [...F, ...SEGF]) { const raw = String(val(k)).replace(',', '.').trim(), n = raw === '' ? null : +raw; if (n === null && !must) continue; if (n === null || !(n >= a && n <= b)) return fail(k, n === null ? '꼭 필요한 값이에요.' : `${a}~${b} 사이로 적어 주세요.`, 'p-' + k); p[k] = n; }
+    if (p.smm && p.smm > p.weight * .65) return fail('smm', '몸무게에 비해 너무 커요. 결과지를 다시 확인해 주세요.', 'p-smm');
+    view.err = null;
     const first = !S.profile; S.profile = p; S.draft = {}; S.bodylog.push({ date: now(), weight: p.weight, bf: p.bf ?? null, smm: p.smm ?? null }); if (first) tab = 'today'; else toast('저장했어요. 무게 추천에 바로 반영됩니다.');
   },
 };
-const KEEP = ['inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
+const KEEP = ['putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove();
   if (a === 'bg') { if (ev.target !== b) return; sheet = null; return draw(1); }

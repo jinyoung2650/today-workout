@@ -17,9 +17,9 @@ const L = { // lying on a bench, head to the left
 const FIGS = {
 squat: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [107, 52] }, { h: [72, 126], t: 42, f: [100, 160], w: [112, 102] }], eq: 'barback' },
 goblet: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [116, 56] }, { h: [74, 127], t: 28, f: [100, 160], w: [112, 102] }], eq: 'dbv' },
-legpress: { p: [{ h: [70, 134], t: -48, f: [102, 108], w: [74, 140], to: [108, 97] }, { h: [70, 134], t: -48, f: [124, 86], w: [74, 140], to: [130, 75] }], eq: 'sled', set: '<path class="prop" d="M28 104L74 148H92M60 146V164M96 164L172 92"/>' },
+legpress: { p: [{ h: [70, 134], t: -48, f: [102, 108], w: [70, 137], to: [108, 97] }, { h: [70, 134], t: -48, f: [124, 86], w: [70, 137], to: [130, 75] }], eq: 'sled', set: '<path class="prop" d="M28 104L74 148H92M60 146V164M96 164L172 92"/>' },
 bulgarian: { p: [{ h: [96, 92], t: 8, f: [116, 160], f2: [40, 126], w: [104, 93] }, { h: [86, 122], t: 14, f: [116, 160], f2: [40, 126], w: [99, 126] }], eq: 'db', set: '<path class="prop" d="M18 134H56M26 134V164M48 134V164"/>' },
-lunge: { p: [{ h: [98, 87], t: 3, f: [104, 160], f2: [94, 160], w: [102, 90] }, { h: [95, 118], t: 5, f: [128, 160], f2: [62, 156], w: [101, 120] }], eq: 'db' },
+lunge: { p: [{ h: [98, 87], t: 3, f: [104, 160], f2: [94, 160], w: [102, 90] }, { h: [95, 118], t: 5, f: [128, 160], f2: [62, 156], w: [101, 120] }], eq: 'db', lift: 14 },
 legext: { p: [{ h: [82, 118], t: -12, th: 88, sh: -5, w: [88, 118] }, { h: [82, 118], t: -12, th: 88, sh: 82, w: [88, 118] }], eq: 'pad', set: chair },
 legcurl: { p: [{ h: [82, 118], t: -12, th: 88, sh: 72, w: [88, 118] }, { h: [82, 118], t: -12, th: 88, sh: -28, w: [88, 118] }], eq: 'padb', set: chair },
 hipthrust: { p: [{ h: [92, 148], t: -47, f: [140, 160], w: [94, 138] }, { h: [104, 119], t: -90, f: [140, 160], w: [100, 108] }], eq: 'barhip', set: '<path class="prop" d="M22 128H66M30 128V164M58 128V164"/>' },
@@ -32,7 +32,7 @@ dbbench: { p: [{ ...L, w: [66, 70] }, { ...L, w: [74, 108] }], eq: 'db', set: be
 incdb: { p: [{ h: [110, 122], t: -60, f: [146, 160], w: [78, 52] }, { h: [110, 122], t: -60, f: [146, 160], w: [84, 92] }], eq: 'db', set: inc },
 chestpress: { p: [{ h: [84, 122], t: -6, f: [122, 160], w: [98, 84] }, { h: [84, 122], t: -6, f: [122, 160], w: [126, 80] }], eq: 'grip', set: chairLow },
 pushup: { p: [{ h: [92, 131], t: 69, f: [22, 158], w: [137, 161] }, { h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }], eq: '' },
-plyopush: { p: [{ h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }, { h: [90, 124], t: 62, f: [22, 158], w: [136, 146] }], eq: '' },
+plyopush: { p: [{ h: [96, 147], t: 82, f: [22, 158], w: [137, 161] }, { h: [88.4, 124], t: 62, f: [22, 158], w: [135, 146] }], eq: '' },
 ohp: { p: [{ h: [100, 86], t: 0, f: [100, 160], w: [111, 40] }, { h: [100, 86], t: 3, f: [100, 160], w: [103, -8] }], eq: 'bar' },
 dbsp: { v: 'f', p: [{ y: 116, w: [36, 58], f: [18, 160] }, { y: 116, w: [22, 22], f: [18, 160] }], eq: 'dbh', set: '<path class="prop" d="M84 58V122M116 58V122M74 126H126M100 126V164"/>', eb: 1 },
 lateral: { v: 'f', p: [{ y: 86, w: [25, 88], f: [12, 160] }, { y: 86, w: [64, 38], f: [12, 160] }], eq: 'dbh', eb: -1 },
@@ -45,7 +45,7 @@ csrow: { p: [{ h: [76, 112], t: 46, f: [64, 160], w: [122, 126] }, { h: [76, 112
 cablerow: { p: [{ h: [68, 128], t: 12, f: [136, 134], w: [122, 96] }, { h: [68, 128], t: -4, f: [136, 134], w: [86, 104] }], eq: 'cable', at: [188, 100], set: '<path class="prop" d="M46 138H104M60 138V164M142 120V150"/>' },
 dbrow: { p: [{ h: [70, 98], t: 78, f: [60, 160], f2: [80, 160], w: [114, 136], w2: [128, 134] }, { h: [70, 98], t: 78, f: [60, 160], f2: [80, 160], w: [92, 104], w2: [128, 134] }], eq: 'db', set: '<path class="prop" d="M102 140H176M112 140V164M166 140V164"/>' },
 latpull: { v: 'f', p: [{ y: 116, w: [42, 28], f: [18, 160] }, { y: 116, w: [38, 74], f: [18, 160] }], eq: 'barh', at: [100, -26], eb: 1, set: '<path class="prop" d="M74 126H126M100 126V164"/>' },
-pullup: { v: 'f', p: [{ y: 84, w: [34, -8], f: [8, 154] }, { y: 50, w: [34, -8], f: [8, 120] }], eq: '', eb: 1, set: topbar },
+pullup: { v: 'f', p: [{ y: 82, w: [34, -8], f: [8, 152] }, { y: 50, w: [34, -8], f: [8, 120] }], eq: '', eb: 1, set: topbar },
 shrug: { v: 'f', p: [{ y: 86, w: [25, 90], f: [12, 160], sy: 3 }, { y: 86, w: [25, 80], f: [12, 160], sy: -7 }], eq: 'dbh', eb: -1 },
 bbshrug: { v: 'f', p: [{ y: 86, w: [25, 90], f: [12, 160], sy: 3 }, { y: 86, w: [25, 80], f: [12, 160], sy: -7 }], eq: 'barlong', eb: -1 },
 curl: { p: [{ ...stand, ua: 0, fa: 12 }, { ...stand, ua: 10, fa: 142 }], eq: 'bar' },
@@ -53,7 +53,7 @@ inccurl: { p: [{ h: [108, 124], t: -42, f: [146, 160], ua: -4, fa: 6 }, { h: [10
 pushdown: { p: [{ h: [98, 86], t: 8, f: [100, 160], ua: 4, fa: 118 }, { h: [98, 86], t: 8, f: [100, 160], ua: 0, fa: 6 }], eq: 'cable', at: [134, -22] },
 ohtri: { p: [{ h: [98, 88], t: 14, f: [116, 160], f2: [80, 160], ua: 160, fa: 262 }, { h: [98, 88], t: 14, f: [116, 160], f2: [80, 160], ua: 158, fa: 160 }], eq: 'cable', at: [14, 8] },
 extrot: { v: 'f', p: [{ y: 86, w: [2, 64], w2: [-26, 88], f: [12, 160] }, { y: 86, w: [46, 62], w2: [-26, 88], f: [12, 160] }], eq: 'cable1', at: [16, 62], eb: -1, elbow: [22, 64] },
-plank: { p: [{ h: [96, 145], t: 80, f: [22, 158], w: [164, 161] }, { h: [96, 143], t: 80, f: [22, 158], w: [164, 161] }], eq: '' },
+plank: { p: [{ h: [95.4, 145], t: 80, f: [22, 158], w: [164, 161] }, { h: [95.2, 143], t: 80, f: [22, 158], w: [164, 161] }], eq: '' },
 pallof: { v: 'f', p: [{ y: 90, w: [3, 62], w2: [-3, 62], f: [18, 160] }, { y: 90, w: [3, 54], w2: [-3, 54], f: [18, 160] }], eq: 'cablep', at: [16, 58], eb: -1 },
 hangknee: { p: [{ h: [100, 87], t: 0, th: 0, sh: 0, w: [100, -8] }, { h: [103, 86], t: -6, th: 108, sh: 8, w: [100, -8] }], eq: '', set: topbar },
 backext: { p: [{ h: [97, 105], t: 128, f: [44, 158], w: [122, 122] }, { h: [97, 105], t: 46, f: [44, 158], w: [128, 92] }], eq: '', set: '<path class="prop" d="M82 122L108 112M96 118V164M32 150L50 164"/>' },
@@ -66,8 +66,8 @@ medslam: { p: [{ h: [100, 86], t: -4, f: [100, 160], w: [104, -6] }, { h: [72, 1
 medrot: { p: [{ h: [84, 94], t: -8, f: [112, 160], f2: [66, 160], w: [58, 84], w2: [58, 84] }, { h: [98, 92], t: 8, f: [112, 160], f2: [70, 158], w: [150, 58], w2: [150, 58] }], eq: 'ball', set: '<path class="prop" d="M186 0V164"/>' },
 farmer: { p: [{ h: [100, 88], t: 2, f: [120, 160], f2: [82, 157], w: [102, 91], w2: [102, 91] }, { h: [100, 86], t: 2, f: [100, 160], f2: [102, 152], w: [102, 89], w2: [102, 89] }, { h: [100, 88], t: 2, f: [82, 157], f2: [120, 160], w: [102, 91], w2: [102, 91] }], eq: 'db' },
 shadow: { p: [guard, { ...guard, t: 10, w: [148, 38] }, guard, { ...guard, h: [98, 90], t: 14, w2: [156, 40] }], loop: 1, eq: '', ms: 700 },
-sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [18, 158], f2: [26, 160], w: [130, 161], w2: [126, 161] }], eq: '', ms: 800 },
-bikeint: { p: [[12, 0], [0, 12], [-12, 0], [0, -12]].map(([x, y]) => ({ h: [76, 78], t: 34, f: [106 + x, 136 + y], f2: [106 - x, 136 - y], w: [136, 66] })), loop: 1, ms: 330, eq: '', set: '<circle class="wheel" cx="156" cy="138" r="24"/><circle class="wheel" cx="106" cy="136" r="12"/><path class="prop" d="M66 88H88M78 88L104 136L156 138L138 66"/>' },
+sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 115], t: 74, f: [24, 150], f2: [28, 153], w: [133, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [14, 157], f2: [15.5, 159], w: [130, 161], w2: [126, 161] }], eq: '', ms: 560, hold: 90, lift: 6 },
+bikeint: { p: [[12, 0], [0, 12], [-12, 0], [0, -12]].map(([x, y]) => ({ h: [78, 80], t: 34, f: [106 + x, 136 + y], f2: [106 - x, 136 - y], w: [136, 66] })), loop: 1, ms: 330, eq: '', set: '<circle class="wheel" cx="156" cy="138" r="24"/><circle class="wheel" cx="106" cy="136" r="12"/><path class="prop" d="M66 88H88M78 88L104 136L156 138L138 66"/>' },
 walk: { p: [{ h: [98, 80], t: 8, f: [120, 146], f2: [80, 153], w: [92, 82], w2: [122, 72] }, { h: [98, 78], t: 8, f: [100, 151], f2: [102, 144], w: [106, 82], w2: [106, 82] }, { h: [98, 80], t: 8, f: [80, 153], f2: [120, 146], w: [122, 72], w2: [92, 82] }], eq: '', set: '<path class="prop" d="M40 164L164 144M164 144V70L148 66"/>' },
 };
 const mix = (a, b, k) => { const o = {}; for (const i in a) { const x = a[i], y = b[i] ?? x; o[i] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : x + (y - x) * k; } return o; };
@@ -135,9 +135,13 @@ function foot(X) { // toes: flat on the floor, or in line with the shin when the
   return [f[0] + 10 * Math.cos(a), f[1] + 10 * Math.sin(a)];
 }
 const ease = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
-function pose(g, k) { const m = g.p.length, a = Math.floor(k), f = k - a; return mix(g.p[a % m], g.p[(a + 1) % m], f); }
+function pose(g, k) {
+  const m = g.p.length, a = Math.floor(k), f = k - a, A = g.p[a % m], B = g.p[(a + 1) % m], q = mix(A, B, f);
+  if (g.lift) for (const i of ['f', 'f2']) if (q[i] && Math.abs(A[i][0] - B[i][0]) > 8) q[i][1] -= 4 * f * (1 - f) * g.lift; // a stepping foot leaves the floor
+  return q;
+}
 function at(g, ms) {
-  const m = g.p.length, seg = g.ms || 1150, hold = g.loop ? 0 : 260, u = seg + hold; let i = Math.floor(ms / u), f = Math.min(1, (ms % u) / seg);
+  const m = g.p.length, seg = g.ms || 1150, hold = g.loop ? 0 : g.hold ?? 260, u = seg + hold; let i = Math.floor(ms / u), f = Math.min(1, (ms % u) / seg);
   if (g.loop) return (i % m) + (g.ms < 500 ? f : ease(f));
   const c = 2 * (m - 1); i %= c; return i < m - 1 ? i + ease(f) : c - i - ease(f);
 }
@@ -149,6 +153,6 @@ function play(el, id) {
   const me = live = {}; (function loop(t) { if (live !== me || !s.isConnected) return; if (t - prev > 30) { prev = t; s.innerHTML = frame(id, at(g, Math.max(0, t - t0))); } requestAnimationFrame(loop); })(t0);
 }
 function stop() { live = null; }
-const api = { FIGS, svg, play, stop, frame };
+const api = { FIGS, LEN: { T, U, F, H, S }, pose, ik, svg, play, stop, frame };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Fig = api;
 })(typeof window !== 'undefined' ? window : globalThis);

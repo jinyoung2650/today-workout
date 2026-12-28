@@ -66,6 +66,10 @@ const PAIN = { shoulder:'어깨', back:'허리', knee:'무릎', neck:'목' };
 // item = [exercise, sets, low, high, rest seconds, keep-when-short]; time/round items use seconds in low/high
 const D = (name, note, items) => ({ name, note, items });
 const PROGRAMS = [
+{ id:'gym_fighter', mode:'gym', name:'MMA 선수 몸매', per:3, tag:'주 3회', desc:'도장 없이 헬스만으로 선수 같은 겉모습을 만듭니다. 등·어깨·승모·목을 먼저 키우고, 가슴·하체는 유지할 만큼만 합니다.', days:[
+ D('등·어깨','넓은 등과 어깨 라인, 스쿼트',[['boxjump',3,3,5,90,1],['latpull',4,6,10,120,1],['squat',3,5,8,150,1],['incdb',3,8,12,120],['lateral',3,12,20,60,1],['facepull',2,12,20,60],['pallof',2,8,10,45],['curl',2,10,15,60],['neckflex',2,15,20,45,1]]),
+ D('로우·승모','두꺼운 등과 승모, 엉덩이 힘',[['medrot',3,4,5,90,1],['csrow',4,8,12,120,1],['rdl',3,6,10,150,1],['dbsp',3,8,12,120],['shrug',3,10,15,75,1],['lateral',2,12,20,60],['hangknee',2,10,15,60],['pushdown',2,10,15,60],['neckext',2,15,20,45,1]]),
+ D('풀업·벤치','선수 상체와 악력',[['plyopush',3,4,5,90,1],['pullup',4,6,10,120,1],['bench',3,6,8,150,1],['bulgarian',3,8,10,90],['lateral',3,12,20,60,1],['reardelt',2,12,20,60],['farmer',3,30,40,75],['neckside',2,15,15,45,1]])]},
 { id:'gym_full', mode:'gym', name:'전신 A·B', per:3, tag:'주 3회', desc:'매번 전신을 해서 한 번 빠져도 주간 균형이 덜 무너집니다.', days:[
  D('전신 A','스쿼트·벤치 중심',[['squat',3,6,8,150],['bench',3,6,8,150],['row',3,8,10,120],['rdl',2,8,10,120],['lateral',3,12,15,60],['facepull',2,12,15,60],['plank',2,40,60,60]]),
  D('전신 B','데드리프트·프레스 중심',[['deadlift',3,5,6,180],['ohp',3,6,8,150],['latpull',3,8,10,120],['incdb',3,8,12,120],['legcurl',2,10,12,90],['curl',2,10,12,60],['pushdown',2,10,12,60],['extrot',2,12,15,60]])]},
@@ -99,6 +103,22 @@ function body(p) {
   const ffm = w * (1 - bf / 100);
   if (smm === null) smm = ffm * (male ? .56 : .54);
   return { bmi: r1(bmi), bf: r1(bf), ffm: r1(ffm), smm: r1(smm), estimated, protein: Math.round(w * 2 / 5) * 5 };
+}
+/* Lean "fighter" look: 12~14% body fat at the present fat-free mass, losing .5~1% of body weight a week.
+   Male fighter data only, so nothing is returned for women. */
+function goal(p, log) {
+  if (p.sex === 'f') return null;
+  const ref = (log || []).filter(b => num(b.bf) !== null).pop(), b = body(p), w = num(p.weight);
+  const ffm = ref ? ref.weight * (1 - ref.bf / 100) : b.ffm, lo = r1(ffm / .88), hi = r1(ffm / .86), pace = [r1(w * .05) / 10, r1(w * .1) / 10];
+  return { lo, hi, bf: r1((1 - ffm / w) * 100), left: [r1(Math.max(0, w - hi)), r1(Math.max(0, w - lo))], pace, weeks: [Math.floor((w - hi) / pace[1]), Math.ceil((w - lo) / pace[0])], done: w <= hi + .05, estimated: !ref && num(p.bf) === null };
+}
+/* Weekly change from the last 28 days of weigh-ins (least squares). Needs 10 days. */
+function pace(log) {
+  const l = (log || []).filter(b => num(b.weight) !== null), e = l[l.length - 1]; if (!e) return null;
+  const v = l.filter(b => e.date - b.date <= 28 * 864e5); if (e.date - v[0].date < 10 * 864e5) return null;
+  const x = v.map(b => (b.date - e.date) / 6048e5), mx = x.reduce((a, b) => a + b) / x.length, my = v.reduce((a, b) => a + +b.weight, 0) / v.length;
+  const k = x.reduce((a, q, i) => a + (q - mx) * (v[i].weight - my), 0) / x.reduce((a, q) => a + (q - mx) ** 2, 0), loss = -k / e.weight;
+  return { kg: Math.round(k * 100) / 100, state: loss > .0101 ? 'fast' : loss < .0033 ? 'slow' : 'ok' };
 }
 const LEVEL = [.6, .8, 1, 1.2], LAYOFF = [1, .95, .88, .8];
 // Typical share of fat-free mass per limb on segmental reports; the ratio only nudges the start by up to 15%.
@@ -226,6 +246,7 @@ function build(pid, di, o = {}) {
     items.splice(n > 0 ? n : items.length - 1, 1);
   }
   for (let n = items.length - 1; duration(items) > lim + 5 && n >= 0; n--) while (items[n].sets > 2 && duration(items) > lim + 5) items[n].sets--;
+  if (o.cardio && !items.some(i => EX[i.ex].grp === 'cond')) items.push({ ex: 'walk', sets: 1, lo: 1200, hi: 1200, rest: 0, rir: 3, cardio: 1 });
   return { pid, di, title: day.name, note: day.note, phase: ph, items };
 }
 function volume(hist, now) {
@@ -237,6 +258,25 @@ function volume(hist, now) {
   }
   return v;
 }
+/* What the user's own log says. Only sessions without a gap over 21 days are compared, and only from the 4th one on. */
+function habits(hist, now) {
+  const by = {}, days = {}, drop = [], skip = []; let tracked = 0;
+  for (const h of hist) if (h.date <= now && now - h.date < 90 * DAY) {
+    for (const it of h.items) { const b = EX[it.ex] ? best(it) : 0; if (b) (by[it.ex] = by[it.ex] || []).push([h.date, b]); }
+    if (Array.isArray(h.skip)) (days[h.pid + ':' + h.di] = days[h.pid + ':' + h.di] || []).push(h.skip);
+  }
+  for (const ex in by) {
+    let v = by[ex]; for (let i = v.length - 1; i > 0; i--) if (v[i][0] - v[i - 1][0] > 21 * DAY) { v = v.slice(i); break; }
+    if (v.length < 4 || now - v[v.length - 1][0] > 21 * DAY) continue; tracked++;
+    const [a, b, c, d] = v.slice(-4).map(x => x[1]), pct = Math.round((1 - (c + d) / (a + b)) * 100); if (pct >= 5) drop.push({ ex, pct });
+  }
+  for (const k in days) { const l = days[k].slice(-4); for (const ex of new Set(l.flat())) { const n = l.filter(x => x.includes(ex)).length; if (EX[ex] && n >= 2 && !skip.some(x => x.ex === ex)) skip.push({ ex, n, of: l.length }); } }
+  return { tracked, kept: tracked - drop.length, drop: drop.sort((a, b) => b.pct - a.pct), skip: skip.sort((a, b) => b.n - a.n) };
+}
+/* Characters of the new number; o = the old character it replaces. The shared beginning has no o and stays still. */
+function digits(from, to) {
+  let same = true; return [...String(to)].map((c, i) => { const o = String(from)[i] ?? ''; if (o !== c) same = false; return same ? { c } : { c, o }; });
+}
 function imbalance(p) {
   const out = [];
   for (const [n, x, y] of [['팔', p.armL, p.armR], ['다리', p.legL, p.legR]]) {
@@ -245,6 +285,6 @@ function imbalance(p) {
   }
   return out;
 }
-const api = { EX, EQUIP, PAIN, PROGRAMS, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, imbalance, num, clamp, STEP };
+const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, habits, digits, imbalance, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
