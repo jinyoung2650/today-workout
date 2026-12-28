@@ -177,10 +177,10 @@ const PROGRAMS = [
  D('밀기','가슴·어깨·삼두',[['bench',4,6,8,150],['dbsp',3,8,12,120],['incdb',3,8,12,120],['lateral',4,12,20,60],['pushdown',3,10,15,60],['ohtri',2,10,15,60]]),
  D('당기기','등·이두·승모',[['pullup',3,6,10,150],['row',3,8,10,120],['latpull',3,10,12,120],['reardelt',3,12,20,60],['shrug',3,10,15,75],['inccurl',3,10,15,60]]),
  D('하체','허벅지·엉덩이',[['squat',4,5,8,180],['rdl',3,8,10,150],['legpress',3,10,12,120],['legcurl',3,10,15,90],['calf',3,10,15,60],['plank',2,40,60,60]])]},
-{ id:'mma_solo', mode:'mma', name:'MMA 체력 만들기', per:3, tag:'주 3회 · 도장 안 다닐 때', desc:'폭발력, 근력, 라운드 체력을 헬스장에서 모두 챙깁니다.', days:[
- D('파워 + 하체','태클과 킥의 힘',[['boxjump',4,3,5,120,1],['squat',4,4,6,180,1],['pullup',3,6,10,150],['rdl',3,6,8,150],['pallof',2,8,10,60],['neckext',2,15,20,60,1]]),
- D('파워 + 상체','펀치와 클린치의 힘',[['medrot',4,4,5,90,1],['bench',4,4,6,180,1],['csrow',3,6,10,120],['dbsp',3,8,10,120],['facepull',2,12,15,60],['hangknee',2,10,15,60],['neckflex',2,15,20,60,1]]),
- D('근력 + 라운드','3분 라운드 체력',[['trapbar',3,3,5,180,1],['medslam',3,5,6,90],['farmer',3,30,40,90],['shadow',3,180,180,60,1],['sprawl',6,20,20,40,1]])]},
+{ id:'mma_solo', mode:'mma', name:'MMA 체력 만들기', per:3, tag:'주 3회 · 도장 안 다닐 때', desc:'폭발력, 힘, 라운드 체력을 먼저 키우고 등·어깨·허벅지 근육도 함께 만듭니다.', days:[
+ D('파워 + 하체','태클과 킥의 힘',[['boxjump',4,3,5,120,1],['squat',3,4,6,180,1],['pullup',3,6,10,150,1],['rdl',3,6,8,150,1],['legcurl',3,10,15,75],['pallof',2,8,10,45],['neckext',2,15,20,45,1]]),
+ D('파워 + 상체','펀치와 클린치의 힘',[['medrot',4,4,5,90,1],['plyopush',3,4,5,90,1],['bench',3,4,6,180,1],['csrow',3,6,10,120,1],['dbsp',3,8,10,120],['lateral',3,12,20,60],['facepull',2,12,15,60],['hangknee',2,10,15,60],['neckflex',2,15,20,60,1]]),
+ D('근력 + 라운드','3분 라운드 체력',[['medslam',3,5,6,90,1],['trapbar',3,3,5,180,1],['bulgarian',3,6,10,90,1],['farmer',3,30,40,75],['shadow',3,180,180,60,1],['sprawl',6,20,20,40,1]])]},
 { id:'mma_combo', mode:'mma', name:'MMA 병행 근력', per:3, tag:'주 3회 · 도장 다닐 때', desc:'도장 수업이 다음 날 있어도 버틸 수 있게 가벼운 날을 끼웠습니다.', days:[
  D('상체 A','등·어깨 우선',[['latpull',3,6,10,150,1],['incdb',3,8,12,120],['csrow',3,8,12,120],['lateral',3,12,20,75],['reardelt',2,12,20,60],['ohtri',2,10,15,60],['inccurl',2,10,15,60],['neckflex',2,15,20,60,1],['neckext',2,15,20,60],['pallof',2,8,10,60]]),
  D('가벼운 전신','하체는 무겁게 하지 않기',[['dbsp',3,8,12,120,1],['dbrow',3,10,12,105],['shrug',3,10,15,90],['cablelat',3,15,20,60],['goblet',2,10,10,90],['backext',2,12,15,60],['neckside',2,15,15,60,1],['hangknee',2,10,15,60]]),
@@ -692,10 +692,11 @@ window.Store = { load, save, parse, native, isNative: !!nat };
 'use strict';
 const C = Core, W = Flow, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ v: 2, profile: null, mode: 'gym', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], flow: null });
+const fresh = () => ({ v: 3, profile: null, mode: 'mma', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], flow: null });
 const fill = s => {
   const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } };
-  if ((s.v || 1) < 2) { n.v = 2; if (n.pid.gym === 'gym_full') { n.pid.gym = 'gym_fighter'; view.moved = 1; } } // v2: the goal became a fighter's physique
+  if ((s.v || 1) < 2 && n.pid.gym === 'gym_full') n.pid.gym = 'gym_fighter'; // v2: the goal became a fighter's physique
+  if ((s.v || 1) < 3) { n.v = 3; if (n.mode !== 'mma') { n.mode = 'mma'; n.pid.mma = 'mma_solo'; view.moved = 1; } } // v3: function comes first
   return n;
 };
 let S = fresh(), tab = 'today', sheet = null, view = {}, ticker = 0, tt = 0;
@@ -980,28 +981,31 @@ function me() {
   <h2>무게는 이렇게 정해요</h2><p class="s">첫 무게는 골격근량, 경력, 쉰 기간으로 어림잡고 안전하게 10% 낮춰요. 이 어림값은 검증된 공식이 아니라 출발점이에요. 그다음부터는 실제로 든 무게와 "몇 회 더 할 수 있었나요" 답으로 정합니다. 기계는 헬스장마다 무게 표시가 달라서 처음에 차이가 클 수 있어요.</p><button data-a="proof" style="margin-top:10px">왜 이렇게 짰나요 · 논문 근거</button></main>${nav()}`;
 }
 
-/* Why the routine looks like this. Every paper here was checked against its PubMed abstract (2026-12-28). */
+/* Why the routine looks like this. Third value 1 = full text read (2026-12-28), otherwise only the PubMed abstract. */
 const PROOF = [
   ['논문으로 확인된 것', [
-    ['키우려는 근육은 일주일 10세트 이상', '선수 몸매 루틴에서 등·옆어깨·승모·목이 여기에 들어가요. 가슴과 다리는 6세트쯤이라 천천히 늘거나 유지돼요.', [['ACSM 2026 입장문', 41843416], ['Pelland 2026', 41343037]]],
-    ['1~3회 남기고 멈추기', '훈련한 사람이 끝까지 한 다리와 1~2회 남긴 다리는 근육이 비슷하게 자랐어요.', [['Refalo 2024', 38393985]]],
+    ['힘은 무겁게, 폭발력은 가볍고 빠르게', '힘은 최대로 들 수 있는 무게의 80% 이상으로 2~3세트, 운동 앞쪽에서 할 때 잘 늘었어요. 폭발력은 30~70% 무게를 빠르게 들고, 세트와 횟수를 곱해 24 이하일 때 좋았어요. 그래서 점프와 던지기를 맨 앞에 두고 짧게 끝내요.', [['ACSM 2026 입장문', 41843416, 1]]],
+    ['격투기 선수도 근력 운동을 하면 힘과 폭발력이 는다', '유도·권투·레슬링 같은 올림픽 격투기 선수 504명, 연구 20편을 모은 결과예요. MMA 선수 연구는 아니고, 질이 높은 연구도 적었어요.', [['격투기 근력 훈련 종합 2023', 36834211, 1]]],
+    ['근육은 일주일 10세트 이상에서 더 컸다', '10세트가 최소는 아니에요. 4세트쯤부터 자라고, 늘릴수록 한 세트의 효과는 줄어요. 힘은 더 적은 세트로도 늘어요.', [['ACSM 2026 입장문', 41843416, 1], ['Pelland 2026 · 심사 전 원고', 41343037, 1]]],
+    ['1~3회 남기고 멈추기', '힘과 근육을 늘리려고 끝까지 갈 필요는 없었고, 입장문은 2~3회 남기기를 제안해요. 훈련한 18명 연구에서도 끝까지 한 다리와 1~2회 남긴 다리가 비슷하게 자랐어요.', [['ACSM 2026 입장문', 41843416, 1], ['Refalo 2024', 38393985]]],
     ['한 근육을 며칠에 나눠도 총 세트가 같으면 비슷', '그래서 빠진 날이 있어도 그 주 세트만 채우면 돼요.', [['Schoenfeld 2019', 30558493]]],
-    ['횟수를 채우고 나서 무게 올리기', '횟수를 늘린 쪽과 무게를 늘린 쪽의 근육 성장이 비슷했어요. 바벨은 양쪽에 2.5kg씩, 모두 5kg 단위로만 올려요. 한 칸이 너무 크면 횟수를 더 늘린 뒤 올려요.', [['Plotkin 2022', 36199287]]],
-    ['가벼운 무게도 한계 가까이 하면 자란다', '작은 덤벨은 30회까지 늘린 뒤 올려요. 이 결과는 한계까지 한 연구라서 20회가 넘으면 1회만 남기세요.', [['Schoenfeld 2017', 28834797], ['Lopez 2021', 33433148]]],
-    ['세트 사이 60초 넘게 쉬기', '60초보다 길게 쉬는 쪽이 조금 나았고, 90초가 넘으면 차이가 거의 없었어요. 큰 운동은 무게를 지키려고 더 길게 쉬어요.', [['Singer 2024', 39205815]]],
+    ['횟수를 채우고 나서 무게 올리기', '횟수를 늘린 쪽과 무게를 늘린 쪽의 다리 근육 성장이 비슷했어요. 38명이 8주 동안 한 연구예요. 바벨은 양쪽에 2.5kg씩, 모두 5kg 단위로만 올려요. 한 칸이 너무 크면 횟수를 더 늘린 뒤 올려요.', [['Plotkin 2022', 36199287, 1]]],
+    ['가벼운 무게도 끝까지 하면 근육은 자란다', '더 못 들 때까지 한 연구들의 결과예요. 그래서 20회가 넘으면 1회만 남기세요. 최대 힘은 무거운 무게가 더 잘 늘려요.', [['Schoenfeld 2017', 28834797], ['Lopez 2021', 33433148, 1]]],
     ['목은 따로 해야 굵어진다', '스쿼트·데드리프트·로우만 한 사람은 목이 안 자랐고, 목 뒤로 펴기를 주 3번 더한 사람은 자랐어요. 대학생 22명, 12주짜리 작은 연구예요.', [['Conley 1997', 9189733]]],
-    ['단백질은 하루 체중 1kg당 1.6g이면 대체로 충분', '앱은 살을 빼는 동안을 생각해 2g으로 넉넉하게 잡아요.', [['Morton 2018', 28698222], ['Helms 2014', 24092765]]],
+    ['허벅지 뒤는 따로', '10주 동안 스쿼트만 한 17명은 허벅지 앞은 커졌지만 뒤는 커지지 않았어요. 그래서 루마니안 데드리프트와 레그컬을 넣었어요.', [['Kubo 2019', 31230110]]],
+    ['단백질은 하루 체중 1kg당 1.6g이면 대체로 충분', '살을 빼지 않는 건강한 어른의 평균이고, 사람에 따라 1.0~2.2g으로 폭이 넓어요. 앱은 살을 빼는 동안을 생각해 2g으로 잡아요.', [['Morton 2018', 28698222, 1], ['Helms 2014', 24092765]]],
     ['일주일에 체중 0.7%쯤 빼기', '운동선수 24명 연구에서 천천히 뺀 쪽만 근육이 늘었어요. 하루 500kcal 넘게 덜 먹으면 근육이 잘 안 늘어요.', [['Garthe 2011', 21558571], ['Murphy 2022', 34623696]]],
-    ['근력 운동 뒤 유산소', '근육과 힘은 거의 줄지 않았어요. 점프 같은 폭발력은 조금 덜 늘 수 있어요.', [['Schumann 2022', 34757594]]],
-    ['유산소는 조금씩 나눠 해도 쌓인다', '총 시간이 같으면 한 번에 하든 나눠 하든 심폐 체력 차이가 없었어요. 과체중·비만인 사람은 일주일에 30분 늘 때마다 체중이 평균 0.5kg쯤 더 줄었어요.', [['Murphy 2019', 31267483], ['Jayedi 2024', 39724371]]],
+    ['근력 운동과 유산소를 함께 하기', '근육과 힘은 거의 줄지 않았어요. 점프 같은 폭발력은 조금 덜 늘었어요. 그래서 폭발 운동을 먼저 하고 숨차는 운동은 마지막에 해요.', [['Schumann 2022', 34757594, 1]]],
   ]],
   ['근거가 약하거나 엇갈리는 것', [
-    ['6주마다 가벼운 주', '코치들이 많이 쓰는 방법이지만 더 나아졌다는 실험은 못 찾았어요. 한 주를 통째로 쉰 연구에서는 근육은 같았고 힘은 조금 덜 늘었어요. 내 몸 탭에서 끌 수 있어요.', [['Coleman 2024', 38274324], ['Pancar 2026', 41730991]]],
-    ['작은 운동은 45~60초만 쉬기', '60초보다 길게 쉬는 편이 조금 나을 수 있어요. 한 시간 안에 끝내려고 짧게 잡았으니, 시간이 되면 +15초를 눌러 더 쉬세요.', [['Singer 2024', 39205815]]],
+    ['펀치 힘은 하체 힘과 빠르게 미는 힘에서 온다', '힘과 폭발력이 좋은 선수가 펀치도 센 경향이 있었어요. 함께 나타난다는 뜻이고, 그 운동을 하면 펀치가 세진다고 직접 시험한 연구는 거의 없어요.', [['Beattie 2022', 35836314, 1]]],
+    ['세트 사이 60초 넘게 쉬기', '60초보다 길게 쉬는 쪽이 조금 나아 보였지만 확실한 차이는 아니에요. 작은 운동은 한 시간 안에 끝내려고 45~60초로 짧게 잡았으니, 시간이 되면 +15초를 눌러 더 쉬세요.', [['Singer 2024', 39205815, 1]]],
+    ['6주마다 가벼운 주', '코치들이 많이 쓰는 방법이지만 더 나아졌다는 실험은 못 찾았어요. 한 주를 통째로 쉰 연구에서는 근육은 같았고 힘은 조금 덜 늘었어요. 초보자 19명이 세트를 줄인 연구에서는 비슷했어요. 내 몸 탭에서 끌 수 있어요.', [['Coleman 2024', 38274324, 1], ['Pancar 2026', 41730991, 1]]],
     ['몇 회 더 할 수 있었는지 답하기', '사람들은 평균 1회쯤 적게 답하고, 횟수가 많을수록 더 틀려요. 그래서 4+는 5회로 계산해요.', [['Halperin 2022', 34542869]]],
-    ['끝나고 걷기 20분', '딱 20분을 시험한 연구는 못 찾았어요. 전체 운동이 너무 길어지지 않게 잡은 시간이에요. 주 3번이면 60분이라 건강 권고량(적당한 강도로 일주일 150분)보다 적으니, 쉬는 날 30~40분 걷기를 더하면 좋아요.', [['ACSM 2011', 21694556], ['WHO 2020', 33239350]]],
+    ['유산소는 나눠 해도 쌓인다', '하루 분량을 한 번에 하든 나눠 하든 심폐 체력에 차이가 확인되지 않았어요. 다만 모은 연구 19편의 질이 모두 낮았어요. 과체중·비만인 사람은 일주일 운동을 30분 늘린 쪽이 시험 기간 전체로 0.5kg쯤 더 빠졌어요.', [['Murphy 2019', 31267483, 1], ['Jayedi 2024', 39724371, 1]]],
+    ['헬스 루틴의 걷기 20분', '딱 20분을 시험한 연구는 못 찾았어요. 전체 운동이 너무 길어지지 않게 잡은 시간이에요. 건강 권고량은 일주일에 적당한 강도로 150~300분이나 숨찬 강도로 75~150분이니, 쉬는 날 30~40분 걷기를 더하면 좋아요.', [['ACSM 2011', 21694556], ['WHO 2020', 33239350, 1]]],
     ['3주 넘게 쉬면 10% 낮추기', '3주까지는 힘이 대체로 유지된다는 근거가 있어요. 10%라는 숫자는 어림값이에요.', [['McMaster 2013', 23529287]]],
-    ['승모·등·어깨를 먼저 키우면 선수처럼 보인다', '레슬링 선수의 목이 유도 선수보다 굵다는 연구는 있어요. MMA 선수의 등·어깨·승모를 비교한 연구는 못 찾았어요.', [['Tsuyama 2001', 11482542]]],
+    ['승모·등·어깨를 키우면 선수처럼 보인다', '레슬링 선수의 목이 유도 선수보다 굵다는 연구는 있어요. MMA 선수의 등·어깨·승모를 비교한 연구는 못 찾았어요.', [['Tsuyama 2001', 11482542]]],
   ]],
   ['어림값인 것', [
     ['첫 무게 계산, 웜업 세트의 비율', '안전하게 시작하려고 정한 값이에요. 두세 번 하면 실제 기록으로 바뀌어요.', []],
@@ -1009,6 +1013,7 @@ const PROOF = [
     ['이 루틴 전체의 조합', '규칙마다 근거가 있어도 이 조합을 통째로 시험한 연구는 없어요. 4주쯤 뒤에 기록을 보고 고치는 편이 맞아요.', []],
   ]],
 ];
+
 
 const wipe = () => `<button data-a="${view.wipe ? 'wipe' : 'askwipe'}" class="plain" style="width:100%;margin-top:8px">${view.wipe ? '한 번 더 누르면 저장하지 않고 지워요' : '오늘 운동 지우고 처음부터'}</button>`;
 
@@ -1023,7 +1028,7 @@ function sheetView() {
     h = head(k === 'swap' ? '다른 운동으로 바꾸기' : '운동 추가') + (k === 'swap' && sheet.live ? `<div class="row" style="margin:6px 0"><span style="flex:1">다음에도 계속 바꾸기</span><button class="chip" data-a="keep" aria-pressed="${!!sheet.keep}">${sheet.keep ? '켜짐' : '꺼짐'}</button></div>` : '') + `<ul>${ids.map(x => `<li class="ex">${Fig.svg(x, .9)}<div style="flex:1"><b>${EXN(x)}</b><small>${C.EX[x].m.join(', ')}</small></div><button data-a="pick" data-v="${x}">선택</button></li>`).join('')}</ul>`;
   }
   if (k === 'edit') h = head(program().days[day()].name + ' 편집') + sheet.items.map((i, n) => `<div class="ed"><div class="row"><b style="flex:1">${EXN(i[0])}</b><button class="ico" data-a="up" data-v="${n}" ${n ? '' : 'disabled'} aria-label="위로">↑</button><button class="ico" data-a="esw" data-v="${n}" aria-label="바꾸기">⇄</button><button class="ico" data-a="rm" data-v="${n}" ${sheet.items.length > 1 ? '' : 'disabled'} aria-label="빼기">×</button></div><div class="g">${[[1, '세트'], [2, '최소'], [3, '최대'], [4, '휴식(초)']].map(([c, t]) => `<label>${t}<input type="text" inputmode="numeric" data-ed="${n}:${c}" value="${i[c]}"></label>`).join('')}</div></div>`).join('') + `<button data-a="add" style="width:100%;margin:14px 0 8px">운동 추가</button><button class="go" data-a="savecustom">저장</button><button class="plain" data-a="reset" style="width:100%;margin-top:6px">기본 루틴으로 되돌리기</button>`;
-  if (k === 'proof') h = head('왜 이렇게 짰나요') + `<p class="s">논문 이름을 누르면 초록이 열려요.</p>` + PROOF.map(([t, a]) => `<h2>${t}</h2><ul class="proof">${a.map(([q, w, r]) => `<li><b>${q}</b><p class="s">${w}</p>${r.map(([n, id]) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</li>`).join('')}</ul>`).join('');
+  if (k === 'proof') h = head('왜 이렇게 짰나요') + `<p class="s">논문 이름을 누르면 초록이 열려요. "초록만"은 원문을 구하지 못해 요약만 확인한 논문이에요.</p>` + PROOF.map(([t, a]) => `<h2>${t}</h2><ul class="proof">${a.map(([q, w, r]) => `<li><b>${q}</b><p class="s">${w}</p>${r.map(([n, id, full]) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener noreferrer">${n}${full ? '' : ' · 초록만'}</a>`).join('')}</li>`).join('')}</ul>`).join('');
   if (k === 'backup') h = head('백업') + (S.profile ? `<p class="s">아래 글자를 메모 앱이나 나에게 보내기로 보관하세요.</p><textarea id="bk" readonly>${esc(JSON.stringify(S))}</textarea><button data-a="copy" style="width:100%;margin:8px 0 18px">${Store.isNative ? '파일로 내보내기' : '복사하기'}</button>` : '') + `<label class="s" for="bkin">불러올 백업을 붙여 넣으세요</label><textarea id="bkin"></textarea><button data-a="restore" style="width:100%;margin-top:8px">${sheet.sure ? '한 번 더 누르면 지금 기록을 덮어써요' : '불러오기'}</button>`;
   return `<div class="sheet" data-a="bg"><div role="dialog" aria-modal="true">${h}</div></div>`;
 }
@@ -1117,7 +1122,7 @@ document.addEventListener('focusin', ev => { if (ev.target.dataset?.in && ev.tar
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheet) { sheet = null; draw(1); } });
 
 S = fill(await Store.load(late => { if (!S.active) { S = fill(late); draw(); } })); setInterval(tick, 200);
-if (S.flow) { if (S.flow.kind === 'pre' && S.active) { S.flow.hold = S.flow.hold || Math.max(1000, S.flow.end - now()); } else S.flow = null; } if (S.active) view.min = 1; draw(); if (view.moved && S.profile) { toast('헬스 루틴을 MMA 선수 몸매로 바꿨어요. 아래 루틴 고르기에서 되돌릴 수 있어요.'); save(); }
+if (S.flow) { if (S.flow.kind === 'pre' && S.active) { S.flow.hold = S.flow.hold || Math.max(1000, S.flow.end - now()); } else S.flow = null; } if (S.active) view.min = 1; draw(); if (view.moved && S.profile) { toast('첫 화면을 MMA 체력 만들기로 바꿨어요. 위에서 헬스를 누르면 예전 루틴이 나와요.'); save(); }
 if (!Store.isNative && !window.claude) navigator.storage?.persist?.().catch(() => { });
 if ('serviceWorker' in navigator && !Store.isNative && location.protocol === 'https:' && window.top === window && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });
 if (/[?&]test\b/.test(location.search)) window.__t = { get S() { return S; }, tick, draw, jump(ms) { const t = S.flow && !view.min ? S.flow : S.active.rest || S.active.clock; t.end -= ms; tick(); } };
