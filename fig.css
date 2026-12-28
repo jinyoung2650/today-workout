@@ -1,0 +1,8 @@
+svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .floor{stroke:var(--line);stroke-width:2}svg .prop,svg .wheel{stroke:var(--prop);stroke-width:7}svg .wheel{stroke-width:4}svg .box{fill:var(--prop)}
+svg .near{stroke:var(--fig);stroke-width:10}svg .far{stroke:var(--figfar);stroke-width:9}svg .trunk{stroke:var(--fig);stroke-width:17}
+svg .body{fill:var(--fig);stroke:var(--fig);stroke-width:9;stroke-linejoin:round}svg .foot{stroke-width:7}svg .neck{stroke-width:8}
+svg .near.on,svg .trunk.on{stroke:var(--acc)}svg .far.on{stroke:color-mix(in srgb,var(--acc) 55%,var(--card))}svg .body.on{fill:var(--acc);stroke:var(--acc)}svg .spot{fill:var(--acc)}
+svg .head{fill:var(--fig)}svg .nose{stroke:var(--fig);stroke-width:4}
+svg .cable{stroke:var(--iron);stroke-width:2}svg .pulley,svg .hub{fill:var(--iron)}svg .iron{stroke:var(--iron);stroke-width:4}svg .iron2{stroke:var(--iron);stroke-width:6}
+svg .plate{fill:color-mix(in srgb,var(--plate) 88%,transparent);stroke:var(--iron);stroke-width:2}svg .plateedge{stroke:var(--plate);stroke-width:8}svg .ball{fill:var(--plate);stroke:var(--iron);stroke-width:2}svg .pad{fill:var(--prop);stroke:var(--iron);stroke-width:2}
