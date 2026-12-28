@@ -39,7 +39,7 @@ nav{display:flex;border-top:1px solid var(--line);padding:6px 10px calc(6px + en
 .name{display:flex;align-items:flex-start;gap:8px}.name h1{flex:1}
 .why{color:var(--modetext);font-weight:650;margin:4px 0 12px}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.sets span{padding:5px 10px;border-radius:9px;background:var(--card);font-size:14px;font-weight:650;color:var(--sub)}.sets .ok{background:var(--soft);color:var(--modetext)}.sets .now{background:var(--ink);color:var(--bg)}
-.cnt{margin:0 0 6px;font-size:20px}.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-bottom:12px}.ck>*{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:14px;background:var(--card);border:2px solid transparent;color:var(--ink);text-align:center;min-height:74px;opacity:1}.ck i{font-style:normal;font-weight:800;font-size:20px;line-height:1;width:36px;height:36px;display:grid;place-content:center;border-radius:50%;border:2.5px solid var(--sub);color:var(--sub)}.ck small{font-size:14px;font-weight:650;color:var(--sub);white-space:nowrap}.ck .now{border-color:var(--mode)}.ck .now i{border-color:var(--mode);color:var(--modetext)}.ck .ok{background:var(--soft)}.ck .ok i{background:var(--mode);border-color:var(--mode);color:#fff}.ck .ok small{color:var(--modetext)}.tick{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.cnt{margin:0 0 6px;font-size:20px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-bottom:12px}.ck>*{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:14px;background:var(--card);border:2px solid transparent;color:var(--ink);text-align:center;min-height:74px;opacity:1}.ck i{font-style:normal;font-weight:800;font-size:20px;line-height:1;width:36px;height:36px;display:grid;place-content:center;border-radius:50%;border:2.5px solid var(--sub);color:var(--sub)}.ck small{font-size:14px;font-weight:650;color:var(--sub);white-space:nowrap}.ck .now{border-color:var(--mode)}.ck .now i{border-color:var(--mode);color:var(--modetext)}.ck .ok{background:var(--soft)}.ck .ok i{background:var(--mode);border-color:var(--mode);color:#fff}.ck .ok small{color:var(--modetext)}.tick{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .rest .ck{margin:10px 0 0}.rest .ck>*{background:#ffffff1f;min-height:0;border:0}.rest .ck i{border-color:#ffffff80;color:#fff}.rest .ck .ok i{background:#fff;border-color:#fff;color:var(--mode)}.rest .ck small{color:#fff}
 .step{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;background:var(--card);border-radius:18px;padding:8px;margin-bottom:8px}.step button{height:58px;font-size:28px;background:var(--bg);border-radius:14px;padding:0;line-height:1}
 .step label{display:flex;justify-content:center;align-items:baseline;gap:4px;font-weight:700;color:var(--sub)}.step input{width:4.1ch;border:0;background:none;text-align:right;font-size:44px;line-height:1;font-weight:800;color:var(--ink);padding:0;border-radius:8px}
@@ -720,7 +720,7 @@ function today() {
   ${S.pain.length ? '<p class="warn">부담이 큰 운동을 다른 운동으로 바꿨어요. 아픈 느낌이 계속되면 운동을 멈추고 진료를 받으세요.</p>' : ''}
   <div class="row" style="margin-top:22px"><h2 class="x" style="margin:0">오늘 할 운동</h2><button class="plain" data-a="edit">편집</button></div>
   ${P.days.length > 1 ? seg('day', P.days.map((d, i) => [i, d.name]), day()) : ''}
-  <ul>${A ? A.items.map(i => `<li class="ex">${Fig.svg(i.ex, .9)}<div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>${count(i)} 완료</small></div><div class="w">${i.sets.length >= i.n ? '✓' : ''}</div></li>`).join('') : (S.pre ? flowList('준비운동', W.before(b.items, S.pain)) : '') + b.items.map(i => li(i)).join('') + (S.post ? flowList('마무리 스트레칭', W.after(b.items, S.post, S.pain)) : '')}</ul>
+  <ul>${A ? A.items.map(i => `<li class="ex">${Fig.svg(i.ex, .9)}<div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>${goal(i)}<br>${count(i)} 완료</small></div><div class="w">${i.sets.length >= i.n ? '✓' : ''}</div></li>`).join('') : (S.pre ? flowList('준비운동', W.before(b.items, S.pain)) : '') + b.items.map(i => li(i)).join('') + (S.post ? flowList('마무리 스트레칭', W.after(b.items, S.post, S.pain)) : '')}</ul>
   ${A ? '' : `<button data-a="stretch" style="width:100%;margin-top:14px">쉬는 날 스트레칭만 하기 · ${mins(W.only(S.flex, now(), 1, S.pain))}</button>`}
   <h2>루틴 고르기</h2>${C.PROGRAMS.filter(p => p.mode === S.mode).map(p => `<button class="prog" data-a="pid" data-v="${p.id}" aria-pressed="${p.id === P.id}"><b>${p.name}</b> <small>${p.tag}</small><br><small>${p.desc}</small></button>`).join('')}</main>${nav()}`;
 }
@@ -749,18 +749,20 @@ const warmNow = i => !i.sets.length && i.wd < i.warm.length ? i.warm[i.wd] : nul
 const word = i => C.EX[i.ex].type === 'round' ? '라운드' : '세트';
 const setText = (i, s) => (s.w ? kg(s.w) + '×' : '') + (C.unit(i.ex) === 'sec' ? say(s.r) : s.r + (s.w ? '' : '회'));
 const count = i => `${Math.min(i.sets.length, i.n)}/${i.n}${word(i)}`;
+const full = i => i.sets.length >= i.n;
+const goal = i => `${reps(i)}씩 ${i.n}${word(i)}`;
 /* One box per set. Tap the next box to check it off, tap a checked box to uncheck it. */
 function checks(i, tap) {
   const n = Math.max(i.n, i.sets.length), d = i.sets.length;
   return `<div class="ck" role="group" aria-label="${n}${word(i)} 중 ${d}${word(i)} 완료">${Array.from({ length: n }, (_, k) => {
-    const s = i.sets[k], c = s ? (view.pop && k === d - 1 ? 'ok new' : 'ok') : k === d ? 'now' : '', body = `<i>${s ? TICK : k + 1}</i><small>${s ? setText(i, s) : k === d && tap ? '눌러서 체크' : word(i)}</small>`;
-    return tap ? `<button class="${c}" data-a="check" data-v="${k}" aria-pressed="${!!s}" aria-label="${k + 1}${word(i)} ${s ? '완료, 누르면 체크 풀기' : '체크'}" ${k > d ? 'disabled' : ''}>${body}</button>` : `<span class="${c}">${body}</span>`;
+    const s = i.sets[k], c = s ? (view.pop && k === d - 1 ? 'ok new' : 'ok') : k === d ? 'now' : '', body = `<i>${s ? TICK : k + 1}</i><small>${s ? setText(i, s) : reps(i)}</small>`;
+    return tap ? `<button class="${c}" data-a="check" data-v="${k}" aria-pressed="${!!s}" aria-label="${k + 1}${word(i)} ${s ? '완료, 누르면 체크 풀기' : reps(i) + ', 누르면 체크'}" ${k > d ? 'disabled' : ''}>${body}</button>` : `<span class="${c}">${body}</span>`;
   }).join('')}</div>`;
 }
 function setsView(i) {
   const wm = warmNow(i);
   return (wm ? `<div class="sets">${i.warm.map((s, k) => `<span class="${k < i.wd ? 'ok' : k === i.wd ? 'now' : ''}">${k < i.wd ? '✓ ' : ''}웜업 ${kg(s.w)}×${s.r}</span>`).join('')}</div>` : '')
-    + `<p class="cnt"><b>${count(i)} 완료</b></p>${checks(i, !wm)}`;
+    + `<p class="cnt"><b>${goal(i)}</b><small>${count(i)} 완료${wm || full(i) ? '' : ' · 칸을 누르면 체크'}</small></p>${checks(i, !wm)}`;
 }
 function workout() {
   const A = S.active, i = cur(), e = C.EX[i.ex], total = A.items.reduce((a, x) => a + x.n, 0), did = A.items.reduce((a, x) => a + Math.min(x.n, x.sets.length), 0);
@@ -952,7 +954,7 @@ function me() {
 function sheetView() {
   if (!sheet) return ''; const k = sheet.k; let h = '';
   const head = t => `<div class="row"><h2 style="flex:1;margin:4px 0">${t}</h2><button data-a="close">닫기</button></div>`;
-  if (k === 'list') h = head('운동 목록') + `<p class="s">기구를 누가 쓰고 있으면 다른 운동을 먼저 누르세요.</p><ul>${S.active.items.map((i, n) => `<li class="ex"><button data-a="goto" data-v="${n}" style="flex:1;text-align:left;${n === S.active.idx ? 'background:var(--soft)' : ''}"><b>${i.sets.length >= i.n ? '✓ ' : ''}${EXN(i.ex)}</b><small>${count(i)} 완료${i.sets.length ? ' · ' + i.sets.map(s => setText(i, s)).join(', ') : ''}</small></button></li>`).join('')}</ul><button data-a="add" style="width:100%;margin:12px 0">운동 추가</button><button data-a="${sheet.sure ? 'finish' : 'sure'}" class="${sheet.sure ? 'go' : ''}" style="width:100%">${sheet.sure ? '여기까지 저장하고 마치기' : '운동 일찍 마치기'}</button>`;
+  if (k === 'list') h = head('운동 목록') + `<p class="s">기구를 누가 쓰고 있으면 다른 운동을 먼저 누르세요.</p><ul>${S.active.items.map((i, n) => `<li class="ex"><button data-a="goto" data-v="${n}" style="flex:1;text-align:left;${n === S.active.idx ? 'background:var(--soft)' : ''}"><b>${i.sets.length >= i.n ? '✓ ' : ''}${EXN(i.ex)}</b><small>${goal(i)} · ${count(i)} 완료${i.sets.length ? ' · ' + i.sets.map(s => setText(i, s)).join(', ') : ''}</small></button></li>`).join('')}</ul><button data-a="add" style="width:100%;margin:12px 0">운동 추가</button><button data-a="${sheet.sure ? 'finish' : 'sure'}" class="${sheet.sure ? 'go' : ''}" style="width:100%">${sheet.sure ? '여기까지 저장하고 마치기' : '운동 일찍 마치기'}</button>`;
   if (k === 'swap' || k === 'add') {
     const me = sheet.ex, ids = k === 'swap' ? [...new Set([...(C.EX[me].alt || []), ...Object.keys(C.EX).filter(x => C.EX[x].grp === C.EX[me].grp)])].filter(x => x !== me) : Object.keys(C.EX);
     h = head(k === 'swap' ? '다른 운동으로 바꾸기' : '운동 추가') + (k === 'swap' && sheet.live ? `<div class="row" style="margin:6px 0"><span style="flex:1">다음에도 계속 바꾸기</span><button class="chip" data-a="keep" aria-pressed="${!!sheet.keep}">${sheet.keep ? '켜짐' : '꺼짐'}</button></div>` : '') + `<ul>${ids.map(x => `<li class="ex">${Fig.svg(x, .9)}<div style="flex:1"><b>${EXN(x)}</b><small>${C.EX[x].m.join(', ')}</small></div><button data-a="pick" data-v="${x}">선택</button></li>`).join('')}</ul>`;
