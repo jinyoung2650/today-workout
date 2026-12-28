@@ -72,6 +72,8 @@ a{color:var(--modetext);font-weight:650}
 .rest .fig{background:var(--bg);margin:4px 0 12px;flex:0 1 auto}.rest .fig :is(svg,canvas){height:clamp(110px,22vh,210px)}.next :is(svg,.t3){width:84px;height:84px;flex:none;background:var(--bg);border-radius:14px}
 
 .proof li{padding:12px 0;border-top:1px solid var(--soft)}.proof li:first-child{border-top:0}.proof a{display:inline-block;padding:10px 14px 10px 0;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.nums button{min-height:56px;font-weight:700}
+.hero .ghost{background:none;color:#fff;width:100%;margin-top:6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style><style>svg .halo,svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg .floor{stroke:var(--line);stroke-width:2}svg .prop,svg .wheel{stroke:var(--prop);stroke-width:7}svg .wheel{stroke-width:4}svg .box{fill:var(--prop)}
 svg .near{stroke:var(--fig);stroke-width:10}svg .far{stroke:var(--figfar);stroke-width:9}svg .trunk{stroke:var(--fig);stroke-width:17}
@@ -731,7 +733,7 @@ function today() {
   const P = program(), b = plan(), l = S.hist[S.hist.length - 1], hrs = l ? (now() - l.date) / 36e5 : 99, A = S.active;
   const ph = b.phase, info = ph.deload ? '이번 주는 회복 주간이에요. 무게는 그대로, 세트는 절반만 해요.' : ph.week <= 2 ? `${ph.week}주차 · 3회쯤 더 할 수 있을 때 세트를 끝내요.` : `${ph.week}주차 · 2회쯤 더 할 수 있을 때 세트를 끝내요.`;
   return `<main><header class="hero">${seg('mode', [['gym', '헬스'], ['mma', 'MMA']], S.mode)}
-  ${A ? `<h1>${esc(A.title)}</h1><p class="s" style="margin-top:8px">하던 운동이 남아 있어요. ${A.items.reduce((n, i) => n + i.sets.length, 0)}세트 완료</p><button class="go" data-a="resume">이어서 하기</button>`
+  ${A ? `<h1>${esc(A.title)}</h1><p class="s" style="margin-top:8px">하던 운동이 남아 있어요. ${A.items.reduce((n, i) => n + i.sets.length, 0)}세트 완료</p><button class="go" data-a="resume">이어서 하기</button><button data-a="${view.wipe ? 'wipe' : 'askwipe'}" class="ghost">${view.wipe ? '한 번 더 누르면 지워요' : '지우고 처음부터'}</button>`
     : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? ' (걷기 20분 포함)' : ''}</p>${S.pre || S.post ? `<p style="margin-top:2px;font-weight:600">${[S.pre && '앞에 준비운동 ' + mins(W.before(b.items, S.pain)), S.post && '끝나고 스트레칭 ' + mins(W.after(b.items, S.post, S.pain))].filter(Boolean).join(' · ')}</p>` : ''}<p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
   ${hrs < 20 && !A ? `<p class="warn">마지막 운동이 ${Math.max(1, Math.round(hrs))}시간 전이에요. 근육통이 있으면 하루 쉬는 편이 좋아요.</p>` : ''}
   ${unsaved() >= 6 && !A ? `<p class="warn">운동 ${unsaved()}번이 이 아이폰에만 있어요. 폰을 바꾸거나 브라우저 기록을 지우면 사라져요. <button class="plain" data-a="backup">지금 백업하기</button></p>` : ''}
@@ -806,8 +808,9 @@ function workout() {
   <label class="s" for="note">내 메모 (의자 높이, 느낌)</label><textarea id="note" data-note="${i.ex}" maxlength="400">${esc(S.notes[i.ex])}</textarea></main>
   <div class="foot-act">${full ? `<button class="go" data-a="${left ? 'nextex' : 'finish'}">${left ? '다음 운동' : '운동 마치기'}</button>`
     : wm ? `<div class="row"><button data-a="skipwarm" style="min-height:60px">웜업 건너뛰기</button><button class="go" data-a="warm">웜업 완료</button></div>`
-      : `<button class="go" data-a="${sec ? 'clock' : 'done'}">${sec ? (e.type === 'round' ? i.sets.length + 1 + '라운드 시작' : '타이머 시작') : i.sets.length + 1 + '세트 완료'}</button>`}</div>`;
+      : `${canFail(i) ? '<div class="row"><button data-a="fail" style="min-height:60px;flex:none">실패했어요</button>' : ''}<button class="go" data-a="${sec ? 'clock' : 'done'}">${sec ? (e.type === 'round' ? i.sets.length + 1 + '라운드 시작' : '타이머 시작') : i.sets.length + 1 + '세트 완료'}</button>${canFail(i) ? '</div>' : ''}`}</div>`;
 }
+const canFail = i => C.unit(i.ex) === 'rep' && C.EX[i.ex].grp !== 'power';
 const stepper = (k, v, u, name) => `<div class="step"><button data-a="dec" data-v="${k}" aria-label="${name} 줄이기">−</button><label for="in-${k}"><input id="in-${k}" data-in="${k}" inputmode="decimal" value="${v}" aria-label="${name}">${u}</label><button data-a="inc" data-v="${k}" aria-label="${name} 늘리기">+</button></div>`;
 const ring = () => `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="100"/></svg><b id="count" role="timer"></b></div>`;
 function upNext() { const A = S.active, r = A.rest, i = A.items[r.to]; return i; }
@@ -825,8 +828,8 @@ function clockView() {
   <div class="fig" id="fig"></div><div class="next"><b>${e.how[1]}</b></div><button class="go" data-a="clockend">${e.uni ? '완료' : '여기까지 하고 완료'}</button></div>`;
 }
 const isLast = () => S.active.items.every(x => x.sets.length >= x.n);
-function complete(r, w) {
-  const A = S.active, i = cur(); i.sets.push({ w: C.loaded(i.ex) ? w ?? i.cur.w : 0, r, rir: i.rir, t: now() }); view.pop = 1; buzz('heavy'); afterSet(A.idx, false);
+function complete(r, w, rir) {
+  const A = S.active, i = cur(); i.sets.push({ w: C.loaded(i.ex) ? w ?? i.cur.w : 0, r, rir: rir ?? i.rir, t: now() }); view.pop = 1; buzz('heavy'); afterSet(A.idx, false);
 }
 function afterSet(from, warm) {
   const A = S.active, i = A.items[from]; let to = from;
@@ -1002,11 +1005,14 @@ const PROOF = [
   ]],
 ];
 
+const wipe = () => `<button data-a="${view.wipe ? 'wipe' : 'askwipe'}" class="plain" style="width:100%;margin-top:8px">${view.wipe ? '한 번 더 누르면 저장하지 않고 지워요' : '오늘 운동 지우고 처음부터'}</button>`;
+
 /* ---------- sheets ---------- */
 function sheetView() {
   if (!sheet) return ''; const k = sheet.k; let h = '';
   const head = t => `<div class="row"><h2 style="flex:1;margin:4px 0">${t}</h2><button data-a="close">닫기</button></div>`;
-  if (k === 'list') h = head('운동 목록') + `<p class="s">기구를 누가 쓰고 있으면 다른 운동을 먼저 누르세요.</p><ul>${S.active.items.map((i, n) => `<li class="ex"><button data-a="goto" data-v="${n}" style="flex:1;text-align:left;${n === S.active.idx ? 'background:var(--soft)' : ''}"><b>${i.sets.length >= i.n ? '✓ ' : ''}${EXN(i.ex)}</b><small>${goal(i)} · ${count(i)} 완료${i.sets.length ? ' · ' + i.sets.map(s => setText(i, s)).join(', ') : ''}</small></button></li>`).join('')}</ul><button data-a="add" style="width:100%;margin:12px 0">운동 추가</button><button data-a="${sheet.sure ? 'finish' : 'sure'}" class="${sheet.sure ? 'go' : ''}" style="width:100%">${sheet.sure ? '여기까지 저장하고 마치기' : '운동 일찍 마치기'}</button>`;
+  if (k === 'list') h = head('운동 목록') + `<p class="s">기구를 누가 쓰고 있으면 다른 운동을 먼저 누르세요.</p><ul>${S.active.items.map((i, n) => `<li class="ex"><button data-a="goto" data-v="${n}" style="flex:1;text-align:left;${n === S.active.idx ? 'background:var(--soft)' : ''}"><b>${i.sets.length >= i.n ? '✓ ' : ''}${EXN(i.ex)}</b><small>${goal(i)} · ${count(i)} 완료${i.sets.length ? ' · ' + i.sets.map(s => setText(i, s)).join(', ') : ''}</small></button></li>`).join('')}</ul><button data-a="add" style="width:100%;margin:12px 0">운동 추가</button>${cur().sets.length || cur().wd ? `<button data-a="resetex" style="width:100%;margin-bottom:12px">이 운동만 처음부터 · ${EXN(cur().ex)}</button>` : ''}<button data-a="${sheet.sure ? 'finish' : 'sure'}" class="${sheet.sure ? 'go' : ''}" style="width:100%">${sheet.sure ? '여기까지 저장하고 마치기' : '운동 일찍 마치기'}</button>${wipe()}`;
+  if (k === 'fail') h = head('몇 회까지 했나요?') + `<p class="s">${wtext(cur().ex, cur().cur.w)} · 목표 ${cur().cur.r}회</p><div class="nums">${Array.from({ length: cur().cur.r }, (_, r) => `<button data-a="failn" data-v="${r}">${r}회</button>`).join('')}</div><p class="s">실패한 세트도 기록에 남고, 목표에 못 미치면 다음 세트 무게를 낮춰요. 한 번도 못 들었으면 세트로 세지 않고 무게만 낮춰요. 아파서 멈췄다면 이 운동은 오늘 그만하세요.</p>`;
   if (k === 'swap' || k === 'add') {
     const me = sheet.ex, ids = k === 'swap' ? [...new Set([...(C.EX[me].alt || []), ...Object.keys(C.EX).filter(x => C.EX[x].grp === C.EX[me].grp)])].filter(x => x !== me) : Object.keys(C.EX);
     h = head(k === 'swap' ? '다른 운동으로 바꾸기' : '운동 추가') + (k === 'swap' && sheet.live ? `<div class="row" style="margin:6px 0"><span style="flex:1">다음에도 계속 바꾸기</span><button class="chip" data-a="keep" aria-pressed="${!!sheet.keep}">${sheet.keep ? '켜짐' : '꺼짐'}</button></div>` : '') + `<ul>${ids.map(x => `<li class="ex">${Fig.svg(x, .9)}<div style="flex:1"><b>${EXN(x)}</b><small>${C.EX[x].m.join(', ')}</small></div><button data-a="pick" data-v="${x}">선택</button></li>`).join('')}</ul>`;
@@ -1036,6 +1042,15 @@ const ACT = {
   inc(v) { bump(v, 1); }, dec(v) { bump(v, -1); },
   warm() { const i = cur(); i.wd++; buzz(); afterSet(S.active.idx, true); return 1; }, skipwarm() { cur().wd = cur().warm.length; },
   done() { complete(cur().cur.r); return 1; },
+  fail() { sheet = { k: 'fail' }; },
+  failn(v) {
+    const i = cur(), r = +v; sheet = null;
+    if (!r) { const w = i.cur.w; i.cur.w = C.nextSet(i.ex, { w, r: 0, rir: 0 }, i); i.cur.r = i.lo; toast(i.cur.w < w ? `세트로 세지 않았어요. ${kg(i.cur.w)}으로 낮춰서 다시 해 봐요.` : '세트로 세지 않았어요. 조금 쉬거나 더 쉬운 운동으로 바꿔 보세요.'); return; }
+    complete(r, undefined, 0); if (S.active.rest) ACT.rir(0);
+  },
+  resetex() { view.old = JSON.stringify(S.active); const i = cur(); i.sets = []; i.wd = 0; i.cur = { w: i.plan.w, r: i.plan.r }; sheet = null; toast(`${EXN(i.ex)} 기록을 비웠어요.`, 'unwipe', '되돌리기'); },
+  askwipe() { view.wipe = 1; }, wipe() { view.old = JSON.stringify(S.active); S.active = null; S.flow = null; sheet = null; view.wipe = 0; view.min = 0; tab = 'today'; Store.native({ type: 'cancel' }); awake(false); toast('오늘 운동을 지웠어요. 지난 기록은 그대로예요.', 'unwipe', '되돌리기'); },
+  unwipe() { if (view.old) { S.active = JSON.parse(view.old); view.old = null; view.min = 0; } },
   check(v) {
     const i = cur(); v = +v;
     if (v < i.sets.length) { view.back = [i, v, i.sets.splice(v, 1)[0]]; toast(`${v + 1}${word(i)} 체크를 풀었어요.`, 'putback', '되돌리기'); return; }
@@ -1080,9 +1095,9 @@ const ACT = {
     const first = !S.profile; S.profile = p; S.draft = {}; S.bodylog.push({ date: now(), weight: p.weight, bf: p.bf ?? null, smm: p.smm ?? null }); if (first) tab = 'today'; else toast('저장했어요. 무게 추천에 바로 반영됩니다.');
   },
 };
-const KEEP = ['pre', 'post', 'fhold', 'putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'proof', 'all', 'pid', 'del2', 'savecustom', 'reset'];
+const KEEP = ['pre', 'post', 'fhold', 'putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'askwipe', 'fail', 'backup', 'proof', 'all', 'pid', 'del2', 'savecustom', 'reset'];
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove();
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove(); if (!['askwipe', 'wipe'].includes(a)) view.wipe = 0;
   if (a === 'bg') { if (ev.target !== b) return; sheet = null; return draw(1); }
   const open = [...document.querySelectorAll('details')].map(d => d.open), stop = await ACT[a](b.dataset.v); save(); if (stop) return;
   draw(KEEP.includes(a)); if (KEEP.includes(a)) document.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
