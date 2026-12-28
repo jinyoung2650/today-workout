@@ -146,6 +146,10 @@ const PAIN = { shoulder:'어깨', back:'허리', knee:'무릎', neck:'목' };
 // item = [exercise, sets, low, high, rest seconds, keep-when-short]; time/round items use seconds in low/high
 const D = (name, note, items) => ({ name, note, items });
 const PROGRAMS = [
+{ id:'gym_fighter', mode:'gym', name:'MMA 선수 몸매', per:3, tag:'주 3회', desc:'도장 없이 헬스만으로 선수 같은 겉모습을 만듭니다. 등·어깨·승모·목을 먼저 키우고, 가슴·하체는 유지할 만큼만 합니다.', days:[
+ D('등·어깨','넓은 등과 어깨 라인, 스쿼트',[['boxjump',3,3,5,90,1],['latpull',4,6,10,120,1],['squat',3,5,8,150,1],['incdb',3,8,12,120],['lateral',3,12,20,60,1],['facepull',2,12,20,60],['pallof',2,8,10,45],['curl',2,10,15,60],['neckflex',2,15,20,45,1]]),
+ D('로우·승모','두꺼운 등과 승모, 엉덩이 힘',[['medrot',3,4,5,90,1],['csrow',4,8,12,120,1],['rdl',3,6,10,150,1],['dbsp',3,8,12,120],['shrug',3,10,15,75,1],['lateral',2,12,20,60],['hangknee',2,10,15,60],['pushdown',2,10,15,60],['neckext',2,15,20,45,1]]),
+ D('풀업·벤치','선수 상체와 악력',[['plyopush',3,4,5,90,1],['pullup',4,6,10,120,1],['bench',3,6,8,150,1],['bulgarian',3,8,10,90],['lateral',3,12,20,60,1],['reardelt',2,12,20,60],['farmer',3,30,40,75],['neckside',2,15,15,45,1]])]},
 { id:'gym_full', mode:'gym', name:'전신 A·B', per:3, tag:'주 3회', desc:'매번 전신을 해서 한 번 빠져도 주간 균형이 덜 무너집니다.', days:[
  D('전신 A','스쿼트·벤치 중심',[['squat',3,6,8,150],['bench',3,6,8,150],['row',3,8,10,120],['rdl',2,8,10,120],['lateral',3,12,15,60],['facepull',2,12,15,60],['plank',2,40,60,60]]),
  D('전신 B','데드리프트·프레스 중심',[['deadlift',3,5,6,180],['ohp',3,6,8,150],['latpull',3,8,10,120],['incdb',3,8,12,120],['legcurl',2,10,12,90],['curl',2,10,12,60],['pushdown',2,10,12,60],['extrot',2,12,15,60]])]},
@@ -179,6 +183,22 @@ function body(p) {
   const ffm = w * (1 - bf / 100);
   if (smm === null) smm = ffm * (male ? .56 : .54);
   return { bmi: r1(bmi), bf: r1(bf), ffm: r1(ffm), smm: r1(smm), estimated, protein: Math.round(w * 2 / 5) * 5 };
+}
+/* Lean "fighter" look: 12~14% body fat at the present fat-free mass, losing .5~1% of body weight a week.
+   Male fighter data only, so nothing is returned for women. */
+function goal(p, log) {
+  if (p.sex === 'f') return null;
+  const ref = (log || []).filter(b => num(b.bf) !== null).pop(), b = body(p), w = num(p.weight);
+  const ffm = ref ? ref.weight * (1 - ref.bf / 100) : b.ffm, lo = r1(ffm / .88), hi = r1(ffm / .86), pace = [r1(w * .05) / 10, r1(w * .1) / 10];
+  return { lo, hi, bf: r1((1 - ffm / w) * 100), left: [r1(Math.max(0, w - hi)), r1(Math.max(0, w - lo))], pace, weeks: [Math.floor((w - hi) / pace[1]), Math.ceil((w - lo) / pace[0])], done: w <= hi + .05, estimated: !ref && num(p.bf) === null };
+}
+/* Weekly change from the last 28 days of weigh-ins (least squares). Needs 10 days. */
+function pace(log) {
+  const l = (log || []).filter(b => num(b.weight) !== null), e = l[l.length - 1]; if (!e) return null;
+  const v = l.filter(b => e.date - b.date <= 28 * 864e5); if (e.date - v[0].date < 10 * 864e5) return null;
+  const x = v.map(b => (b.date - e.date) / 6048e5), mx = x.reduce((a, b) => a + b) / x.length, my = v.reduce((a, b) => a + +b.weight, 0) / v.length;
+  const k = x.reduce((a, q, i) => a + (q - mx) * (v[i].weight - my), 0) / x.reduce((a, q) => a + (q - mx) ** 2, 0), loss = -k / e.weight;
+  return { kg: Math.round(k * 100) / 100, state: loss > .0101 ? 'fast' : loss < .0033 ? 'slow' : 'ok' };
 }
 const LEVEL = [.6, .8, 1, 1.2], LAYOFF = [1, .95, .88, .8];
 // Typical share of fat-free mass per limb on segmental reports; the ratio only nudges the start by up to 15%.
@@ -306,6 +326,7 @@ function build(pid, di, o = {}) {
     items.splice(n > 0 ? n : items.length - 1, 1);
   }
   for (let n = items.length - 1; duration(items) > lim + 5 && n >= 0; n--) while (items[n].sets > 2 && duration(items) > lim + 5) items[n].sets--;
+  if (o.cardio && !items.some(i => EX[i.ex].grp === 'cond')) items.push({ ex: 'walk', sets: 1, lo: 1200, hi: 1200, rest: 0, rir: 3, cardio: 1 });
   return { pid, di, title: day.name, note: day.note, phase: ph, items };
 }
 function volume(hist, now) {
@@ -325,7 +346,7 @@ function imbalance(p) {
   }
   return out;
 }
-const api = { EX, EQUIP, PAIN, PROGRAMS, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, imbalance, num, clamp, STEP };
+const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, imbalance, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Moving exercise figures. Joints come from two-bone IK so limb length never changes.
@@ -522,8 +543,12 @@ window.Store = { load, save, parse, native, isNative: !!nat };
 'use strict';
 const C = Core, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ v: 1, profile: null, mode: 'gym', pid: { gym: 'gym_full', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {} });
-const fill = s => { const f = fresh(); return s ? { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } } : f; };
+const fresh = () => ({ v: 2, profile: null, mode: 'gym', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {} });
+const fill = s => {
+  const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } };
+  if ((s.v || 1) < 2) { n.v = 2; if (n.pid.gym === 'gym_full') { n.pid.gym = 'gym_fighter'; view.moved = 1; } } // v2: the goal became a fighter's physique
+  return n;
+};
 let S = fresh(), tab = 'today', sheet = null, view = {}, ticker = 0, tt = 0;
 const save = () => { if (!Store.save(S) && !view.warned) { view.warned = 1; toast('이 화면에서는 기록이 저장되지 않습니다. 내 몸 탭에서 백업해 주세요.'); } };
 const EXN = id => C.EX[id].name, now = () => Date.now();
@@ -535,7 +560,7 @@ const reps = i => C.unit(i.ex) === 'sec' ? (i.lo === i.hi ? say(i.lo) : i.lo + '
 const dkey = d => { d = new Date(d); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
 const program = () => C.PROGRAMS.find(p => p.id === S.pid[S.mode]);
 const day = () => (S.next[program().id] || 0) % program().days.length;
-const plan = (pid = program().id, di = day()) => C.build(pid, di, { minutes: S.minutes, cond: S.cond, pain: S.pain, noEquip: S.set.noEquip, done: S.done[pid] || 0, custom: S.custom[pid + ':' + di] });
+const plan = (pid = program().id, di = day()) => C.build(pid, di, { minutes: S.minutes, cond: S.cond, pain: S.pain, noEquip: S.set.noEquip, done: S.done[pid] || 0, cardio: S.mode === 'gym' && S.cardio, custom: S.custom[pid + ':' + di] });
 const sugg = i => C.suggest(i.ex, S.profile, S.hist, i, now());
 const WHY = { first: '몸 수치로 잡은 첫 무게예요. 첫 세트 뒤 바로 맞춰 드려요.', calib: '다른 기록에서 계산한 무게예요.', up: '지난번에 다 채워서 무게를 올렸어요.', hold: '지난번과 같은 무게로 한 번 더 해 봐요.', down: '지난번이 버거워서 조금 낮췄어요.', back: '오래 쉬었으니 10% 낮춰 다시 시작해요.', body: '지난번보다 한 번 더 해 봐요.', fixed: '시간에 맞춰 진행해요.' };
 const whyText = (i, p) => p.why === 'first' && !C.loaded(i.ex) ? '처음 하는 운동이에요. 자세부터 익혀요.' : p.why === 'first' && ['neck', 'ball'].includes(C.EX[i.ex].type) ? '아주 가볍게 시작해요.' : WHY[p.why];
@@ -559,10 +584,11 @@ function today() {
   const ph = b.phase, info = ph.deload ? '이번 주는 회복 주간이에요. 무게는 그대로, 세트는 절반만 해요.' : ph.week <= 2 ? `${ph.week}주차 · 3회쯤 더 할 수 있을 때 세트를 끝내요.` : `${ph.week}주차 · 2회쯤 더 할 수 있을 때 세트를 끝내요.`;
   return `<main><header class="hero">${seg('mode', [['gym', '헬스'], ['mma', 'MMA']], S.mode)}
   ${A ? `<h1>${esc(A.title)}</h1><p class="s" style="margin-top:8px">하던 운동이 남아 있어요. ${A.items.reduce((n, i) => n + i.sets.length, 0)}세트 완료</p><button class="go" data-a="resume">이어서 하기</button>`
-    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분</p><p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
+    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? ' (걷기 20분 포함)' : ''}</p><p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
   ${hrs < 20 && !A ? `<p class="warn">마지막 운동이 ${Math.max(1, Math.round(hrs))}시간 전이에요. 근육통이 있으면 하루 쉬는 편이 좋아요.</p>` : ''}
   <h2>오늘 상태</h2>${seg('cond', [[0, '피곤해요'], [1, '보통이에요']], S.cond)}
   <div style="height:8px"></div>${seg('minutes', [[30, '30분'], [45, '45분'], [60, '60분'], [90, '제한 없음']], S.minutes)}
+  ${S.mode === 'gym' ? `<div style="height:8px"></div>${seg('cardio', [[1, '끝나고 걷기 20분'], [0, '걷기 안 함']], S.cardio)}` : ''}
   <div class="row" style="margin-top:12px"><small style="flex:none">불편한 곳</small><div class="wrap">${Object.entries(C.PAIN).map(([k, t]) => `<button class="chip" data-a="pain" data-v="${k}" aria-pressed="${S.pain.includes(k)}">${t}</button>`).join('')}</div></div>
   ${S.pain.length ? '<p class="warn">부담이 큰 운동을 다른 운동으로 바꿨어요. 아픈 느낌이 계속되면 운동을 멈추고 진료를 받으세요.</p>' : ''}
   <div class="row" style="margin-top:22px"><h2 class="x" style="margin:0">오늘 할 운동</h2><button class="plain" data-a="edit">편집</button></div>
@@ -705,11 +731,22 @@ const form = btn => `<div class="form"><label for="p-sex">성별<select id="p-se
   <label class="w2" for="p-layoff">최근에 쉰 기간<select id="p-layoff" data-p="layoff">${['꾸준히 했어요', '1~4주', '1~3개월', '3개월 넘게'].map((t, i) => `<option value="${i}" ${+(val('layoff') || 0) === i ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
   <details ${SEGF.some(f => val(f[0]) !== '') ? 'open' : ''}><summary>부위별 근육량 (인바디 결과지, 선택)</summary><div class="form">${SEGF.map(field).join('')}</div></details><button class="go" data-a="saveprofile" style="margin-top:14px">${btn}</button>`;
 const welcome = () => `<main><header class="hero"><h1>몸에 맞는 무게로<br>시작할게요</h1><p class="s" style="margin-top:10px">아는 것만 적어도 돼요. 체지방률과 골격근량이 없으면 추정해서 씁니다.</p></header><div style="height:18px"></div>${form('저장하고 시작')}<p style="margin-top:12px"><button class="plain" data-a="backup">백업에서 불러오기</button></p></main>`;
+const PACE = { ok: '좋은 속도예요. 그대로 가세요.', fast: '너무 빨라요. 근육도 같이 빠질 수 있으니 운동하는 날 밥을 반 공기 늘리세요.', slow: '거의 안 빠지고 있어요. 2주 더 이어지면 저녁 밥을 반 공기 줄여 보세요.' };
+function goalView() {
+  const g = C.goal(S.profile, S.bodylog); if (!g) return '';
+  const p = C.pace(S.bodylog), t = p && (p.kg > 0 ? '+' : '') + p.kg + 'kg', m = g.weeks.map(w => Math.max(1, Math.round(w / 4.35)));
+  return `<h2>목표: MMA 선수 몸매</h2><div class="stat"><div><b>${g.bf}%</b><small>지금 체지방${g.estimated ? ' 추정' : ''}</small></div><div><b>12~14</b><small>목표 체지방 (%)</small></div><div><b>${Math.round(g.lo)}~${Math.round(g.hi)}</b><small>목표 체중 (kg)</small></div></div>
+  <p class="s">${g.done ? '목표 구간에 들어왔어요. 이제 체중을 유지하면서 등·어깨·승모·목을 키워요.' : `근육을 지키면 ${g.left[0]}~${g.left[1]}kg만 빼면 돼요. 일주일에 ${g.pace[0]}~${g.pace[1]}kg씩, 빠르면 ${m[0]}개월, 천천히 빼면 ${m[1]}개월쯤 걸려요. 빼는 동안에는 드는 무게가 그대로면 잘하고 있는 거예요.`}</p>
+  ${p && !g.done ? `<p class="warn"><b>최근 일주일에 ${t}</b> ${PACE[p.state]}</p>` : ''}
+  <div class="form" style="margin-top:12px"><label for="wt">아침 체중 (kg)<input id="wt" inputmode="decimal" value="${esc(S.profile.weight)}"></label><button data-a="logw" style="align-self:end;min-height:48px">오늘 체중 적기</button></div>
+  <p class="s" style="margin-top:6px">일주일에 2~3번, 일어나서 화장실 다녀온 뒤에 재세요. 열흘 넘게 쌓이면 속도를 알려 드려요. 경기 전날 사진 속 선수 몸은 물까지 뺀 순간이라 목표로 삼지 않아요.</p>`;
+}
 function me() {
   const p = S.profile, b = C.body(p), im = C.imbalance(p), z = b.bmi < 18.5 ? '저체중' : b.bmi < 23 ? '정상' : b.bmi < 25 ? '과체중' : '비만', low = p.sex === 'f' ? 30 : 25;
   return `<main><div style="height:calc(18px + env(safe-area-inset-top))"></div><h1>내 몸</h1>
   <div class="stat"><div><b>${b.bmi}</b><small>BMI</small></div><div><b>${b.smm}kg</b><small>골격근${b.estimated ? ' 추정' : ''}</small></div><div><b>${b.protein}g</b><small>하루 단백질</small></div></div>
   <p class="s">BMI 기준으로는 '${z}'이에요. ${b.bmi >= 23 && b.bf < low ? `체지방률이 ${b.bf}%라서 근육 때문에 높게 나온 몫이 있어요. ` : ''}BMI는 근육과 지방을 구분하지 못해서 무게 추천에는 골격근량을 써요. 골격근량을 모를 때만 BMI로 추정합니다.</p>
+  ${goalView()}
   ${im.map(x => `<p class="warn">${x.part} 근육량이 ${x.weak}이 ${x.pct}% 적어요. 한쪽씩 하는 운동은 ${x.weak}부터 하고, 반대쪽도 같은 횟수로 맞추세요.</p>`).join('')}
   <h2>몸 수치</h2>${form('새 수치 저장')}
   <h2>안내</h2>${[['sound', '신호음'], ['voice', '음성 안내']].map(([k, t]) => `<div class="row" style="margin-bottom:8px"><b style="flex:1">${t}</b><button class="chip" data-a="toggle" data-v="${k}" aria-pressed="${S.set[k]}">${S.set[k] ? '켜짐' : '꺼짐'}</button></div>`).join('')}
@@ -743,7 +780,7 @@ function draw(keep) {
 const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
 function bump(k, dir) { const i = cur(), e = C.EX[i.ex]; if (k === 'w') { const [s, min] = C.STEP[e.type]; i.cur.w = Math.max(e.light ? 10 : min, Math.round((i.cur.w + dir * s) * 100) / 100); } else i.cur.r = Math.max(1, i.cur.r + dir * (C.unit(i.ex) === 'sec' ? 5 : 1)); }
 const ACT = {
-  mode(v) { S.mode = v; }, pid(v) { S.pid[S.mode] = v; }, day(v) { S.next[program().id] = +v; }, cond(v) { S.cond = +v; }, minutes(v) { S.minutes = +v; }, pain(v) { S.pain = flip(S.pain, v); },
+  mode(v) { S.mode = v; }, pid(v) { S.pid[S.mode] = v; }, day(v) { S.next[program().id] = +v; }, cond(v) { S.cond = +v; }, cardio(v) { S.cardio = +v; }, logw() { const w = parseFloat($('#wt').value.replace(',', '.')); if (!(w >= 30 && w <= 250)) { toast('몸무게를 30~250 사이로 적어 주세요.'); return 1; } S.profile.weight = w; delete S.draft.weight; const l = S.bodylog[S.bodylog.length - 1], b = { date: now(), weight: w, bf: null, smm: null }; if (l && l.bf == null && dkey(l.date) === dkey(b.date)) S.bodylog[S.bodylog.length - 1] = b; else S.bodylog.push(b); toast('오늘 체중을 적었어요.'); }, minutes(v) { S.minutes = +v; }, pain(v) { S.pain = flip(S.pain, v); },
   tab(v) { tab = v; view.month = null; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
   inc(v) { bump(v, 1); }, dec(v) { bump(v, -1); },
   warm() { const i = cur(); i.wd++; buzz(); afterSet(S.active.idx, true); return 1; }, skipwarm() { cur().wd = cur().warm.length; },
@@ -785,7 +822,7 @@ const ACT = {
     const first = !S.profile; S.profile = p; S.draft = {}; S.bodylog.push({ date: now(), weight: p.weight, bf: p.bf ?? null, smm: p.smm ?? null }); if (first) tab = 'today'; else toast('저장했어요. 무게 추천에 바로 반영됩니다.');
   },
 };
-const KEEP = ['inc', 'dec', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
+const KEEP = ['inc', 'dec', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove();
   if (a === 'bg') { if (ev.target !== b) return; sheet = null; return draw(1); }
@@ -802,7 +839,7 @@ document.addEventListener('focusin', ev => { if (ev.target.dataset?.in && ev.tar
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheet) { sheet = null; draw(1); } });
 
 S = fill(await Store.load(late => { if (!S.active) { S = fill(late); draw(); } })); setInterval(tick, 200);
-if (S.active) view.min = 1; draw();
+if (S.active) view.min = 1; draw(); if (view.moved && S.profile) { toast('헬스 루틴을 MMA 선수 몸매로 바꿨어요. 아래 루틴 고르기에서 되돌릴 수 있어요.'); save(); }
 if ('serviceWorker' in navigator && !Store.isNative && location.protocol === 'https:' && window.top === window && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });
 if (/[?&]test\b/.test(location.search)) window.__t = { get S() { return S; }, tick, draw, jump(ms) { const t = S.active.rest || S.active.clock; t.end -= ms; tick(); } };
 })();
