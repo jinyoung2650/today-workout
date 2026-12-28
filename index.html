@@ -49,6 +49,7 @@ ol{margin:0;padding-left:22px}ol li{padding:3px 0}.warn{background:var(--card);b
 .rest{flex:1;display:flex;flex-direction:column;background:var(--mode);color:#fff;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
 .ring{position:relative;width:min(62vw,33vh,270px);margin:12px auto}.ring svg{display:block;width:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:#ffffff38;stroke-width:9}.ring circle+circle{stroke:#fff;stroke-linecap:round}.ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:60px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .rest button{background:#ffffff2b;color:#fff}.rest button[aria-pressed=true],.rest .go{background:#fff;color:var(--mode)}.rest .rir{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 4px}.ends{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:12px}.rest .rir button{font-size:20px;min-height:54px;padding:0}.rest small{color:#ffffffe0}
+.flow .fig{margin:0;flex:1 1 0}.two-up{display:flex;align-items:center;gap:12px;margin:12px 0}.flow .ring{width:min(34vw,132px);margin:0;flex:none}.flow .ring b{font-size:44px}.flow .tip{margin-top:8px}.flow ol{font-weight:600}.flow .next{margin-top:auto}.flow .go{min-height:52px}
 .next{background:#ffffff1f;border-radius:16px;padding:12px 16px;margin:auto 0 12px}.next b{font-size:20px}
 .big{font-size:60px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.04em;margin:14px 0}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.stat div{background:var(--card);border-radius:16px;padding:13px 8px;text-align:center}.stat b{display:block;font-size:28px;line-height:1.2;font-weight:800}
@@ -69,7 +70,7 @@ a{color:var(--modetext);font-weight:650}
 .roll i[data-o]{animation:rise .42s calc(var(--n)*45ms + 60ms) var(--out) backwards}.roll i[data-o]::before{animation:gone .2s calc(var(--n)*45ms) ease-out backwards}@keyframes rise{from{transform:translateY(.55em)}}@keyframes gone{from{opacity:.7;transform:translateY(-.55em)}to{opacity:0;transform:translateY(-1.1em)}}
 .sheet>div{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}
 .rest .fig{background:var(--bg);margin:4px 0 12px;flex:0 1 auto}.rest .fig svg{height:clamp(110px,22vh,210px)}.next svg{width:84px;height:84px;flex:none;background:var(--bg);border-radius:14px}
-</style><style>svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style><style>svg .halo,svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg .floor{stroke:var(--line);stroke-width:2}svg .prop,svg .wheel{stroke:var(--prop);stroke-width:7}svg .wheel{stroke-width:4}svg .box{fill:var(--prop)}
 svg .near{stroke:var(--fig);stroke-width:10}svg .far{stroke:var(--figfar);stroke-width:9}svg .trunk{stroke:var(--fig);stroke-width:17}
 svg .body{fill:var(--fig);stroke:var(--fig);stroke-width:9;stroke-linejoin:round}svg .foot{stroke-width:7}svg .neck{stroke-width:8}
@@ -77,6 +78,8 @@ svg .near.on,svg .trunk.on{stroke:var(--acc)}svg .far.on{stroke:color-mix(in srg
 svg .head{fill:var(--fig)}svg .nose{stroke:var(--fig);stroke-width:4}
 svg .cable{stroke:var(--iron);stroke-width:2}svg .pulley,svg .hub{fill:var(--iron)}svg .iron{stroke:var(--iron);stroke-width:4}svg .iron2{stroke:var(--iron);stroke-width:6}
 svg .plate{fill:color-mix(in srgb,var(--plate) 88%,transparent);stroke:var(--iron);stroke-width:2}svg .plateedge{stroke:var(--plate);stroke-width:8}svg .ball{fill:var(--plate);stroke:var(--iron);stroke-width:2}svg .pad{fill:var(--prop);stroke:var(--iron);stroke-width:2}
+
+svg .halo{stroke:var(--halo,var(--card));stroke-width:15}
 </style>
 </head><body><div id="app"><main><p id="boot" style="padding:40px 0">앱을 여는 중입니다.</p></main></div>
 <script>
@@ -375,6 +378,69 @@ function imbalance(p) {
 const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, warmup, phase, unit, duration, swap, fit, build, volume, habits, digits, imbalance, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
+</script><script>/* Warm-up moves and held stretches: data and what to do on a given day. No DOM access. */
+(function (root) {
+'use strict';
+const C = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.Core, DAY = 864e5;
+// pre = moving warm-up, post = held stretch. sec = seconds (per side when uni). b = body area, risk = left out when that part hurts, floor = 1 when done on the floor.
+const M = (name, kind, b, sec, m, how, feel, err, o = {}) => ({ name, kind, b, sec, m, how, feel, err, risk: [], floor: 0, ...o });
+const ST = {
+w_march: M('제자리 무릎 들기', 'pre', 'all', 60, ['둔근'], ['제자리에서 걷듯 무릎을 골반 높이 가까이 번갈아 듭니다.', '팔도 함께 크게 흔듭니다.'], '몸이 조금 따뜻해지고 숨이 살짝 차요.', '숨이 많이 찰 만큼 하지 않아요. 자전거나 걷기로 바꿔도 돼요.'),
+w_ankle: M('무릎으로 벽 밀기', 'pre', 'ankle', 20, ['종아리'], ['벽을 보고 서서 한 발을 벽 가까이 둡니다.', '뒤꿈치를 붙인 채 앞무릎을 벽 쪽으로 밀어 잠깐 머물렀다 돌아옵니다.', '무릎이 쉽게 닿으면 발을 조금 뒤로 옮깁니다.'], '앞발 발목이 풀려요.', '뒤꿈치가 뜨면 발을 벽에 더 가까이 두세요.', { uni: 1, risk: ['knee'] }),
+w_lunge: M('런지하며 가슴 열기', 'pre', 'hip', 30, ['둔근'], ['한 발을 크게 내딛고 반대쪽 손으로 바닥을 짚습니다.', '앞발 쪽 손을 천장으로 뻗으며 가슴을 돌립니다.', '손을 내렸다가 다시 돌립니다.'], '뒷다리 엉덩관절 앞과 등 위쪽이 열려요.', '허리가 아니라 가슴을 돌리세요. 힘들면 뒷무릎을 바닥에 대요.', { uni: 1, risk: ['knee', 'back', 'shoulder'], floor: 1 }),
+w_squat: M('맨몸 스쿼트', 'pre', 'leg', 30, ['대퇴사두', '둔근'], ['발을 어깨너비로 벌리고 팔을 앞으로 뻗습니다.', '편한 깊이까지 천천히 앉았다가 일어섭니다.', '할수록 조금씩 더 깊이 앉습니다.'], '엉덩이와 무릎이 부드러워져요.', '무릎이 안으로 모이지 않게 하세요.', { risk: ['knee'] }),
+w_hinge: M('엉덩이 뒤로 빼며 숙이기', 'pre', 'leg', 30, ['햄스트링'], ['손을 골반에 얹고 무릎을 살짝 굽힙니다.', '등을 편 채 엉덩이를 뒤로 밀며 숙였다가 일어섭니다.'], '허벅지 뒤가 늘어나는 느낌이 들어요.', '등이 둥글게 말리기 전까지만 숙이세요.', { risk: ['back'] }),
+w_arm: M('팔 돌리기', 'pre', 'arm', 30, ['어깨 옆'], ['팔을 펴고 작은 원부터 그리며 점점 크게 돌립니다.', '15초쯤 뒤에 방향을 바꿉니다.'], '어깨가 가볍게 풀려요.', '아프거나 걸리는 높이에서는 원을 작게 그리세요.', { risk: ['shoulder'] }),
+w_wall: M('벽에 손 밀어 올리기', 'pre', 'arm', 30, ['어깨 앞'], ['벽을 보고 서서 두 손날을 벽에 댑니다.', '몸을 살짝 앞으로 기대며 편한 높이까지 밀어 올립니다.', '천천히 내립니다.'], '어깨와 어깨뼈가 함께 움직여요.', '허리를 젖혀서 올리지 마세요. 아픈 높이 전에 멈추세요.', { risk: ['shoulder'] }),
+w_rot: M('엎드려 가슴 돌리기', 'pre', 'back', 20, ['등'], ['네발로 엎드려 한 손을 바닥에서 뗍니다.', '그 팔을 옆으로 들어 올리며 가슴을 돌리고, 눈은 손끝을 따라갑니다.'], '등 위쪽이 돌아가요.', '골반은 그대로 두고 가슴만 돌리세요.', { uni: 1, risk: ['shoulder', 'knee'], floor: 1 }),
+w_cat: M('등 말았다 펴기', 'pre', 'back', 30, ['등'], ['네발로 엎드려 숨을 내쉬며 등을 둥글게 맙니다.', '숨을 들이마시며 가슴을 앞으로 내밀어 등을 폅니다.'], '등 전체가 부드럽게 움직여요.', '아프지 않은 범위에서 천천히 하세요.', { risk: ['shoulder'], floor: 1 }),
+w_swing: M('다리 앞뒤로 흔들기', 'pre', 'hip', 20, ['햄스트링'], ['벽을 짚고 한 다리로 섭니다.', '반대 다리를 앞뒤로 흔들며 조금씩 크게 합니다.'], '허벅지 뒤와 엉덩관절 앞이 풀려요.', '허리가 따라 꺾이지 않을 만큼만 흔드세요.', { uni: 1, risk: ['back'] }),
+w_bridge: M('누워서 엉덩이 들기', 'pre', 'hip', 30, ['둔근'], ['누워서 무릎을 굽히고 발바닥을 바닥에 붙입니다.', '엉덩이를 조여 들어 올렸다가 천천히 내립니다.'], '엉덩이에 힘이 들어와요.', '허리를 꺾어서 올리지 마세요.', { floor: 1 }),
+s_chest: M('문틀 잡고 가슴 열기', 'post', 'chest', 30, ['가슴'], ['팔꿈치를 어깨 높이로 굽혀 아래팔을 문틀이나 기둥에 댑니다.', '같은 쪽 발을 한 걸음 앞으로 내딛습니다.'], '가슴 앞쪽', '허리를 젖히지 마세요. 어깨 앞이 아프면 멈추세요.', { uni: 1, risk: ['shoulder'] }),
+s_rear: M('팔 가슴 앞으로 당기기', 'post', 'rear', 30, ['어깨 뒤'], ['어깨에 힘을 빼고 한 팔을 가슴 앞으로 가로질러 뻗습니다.', '반대 손으로 위팔을 잡아 몸 쪽으로 당깁니다.'], '어깨 뒤쪽', '팔꿈치를 잡아당기거나 누르지 마세요.', { uni: 1, risk: ['shoulder'] }),
+s_tri: M('머리 뒤로 팔 당기기', 'post', 'tri', 30, ['삼두'], ['한 팔을 들어 팔꿈치를 굽히고 손을 등 가운데로 내립니다.', '반대 손끝으로 팔꿈치 바로 위를 살짝 누릅니다.'], '팔 뒤쪽', '고개를 앞으로 숙이거나 허리를 젖히지 마세요.', { uni: 1, risk: ['shoulder', 'neck'] }),
+s_calf: M('벽 밀며 종아리 늘리기', 'post', 'calf', 30, ['종아리'], ['벽을 짚고 한 발을 뒤로 멀리 보냅니다.', '뒷무릎을 펴고 뒤꿈치를 붙인 채 골반을 앞으로 보냅니다.'], '뒷다리 종아리', '뒤꿈치가 뜨거나 허리가 젖혀지면 발을 조금 당기세요.', { uni: 1 }),
+s_quad: M('서서 발목 잡기', 'post', 'quad', 30, ['대퇴사두'], ['벽을 짚고 한 발로 섭니다.', '반대쪽 발목을 잡아 뒤꿈치를 엉덩이 쪽으로 당깁니다.'], '허벅지 앞쪽', '허리를 젖히거나 비틀지 마세요.', { uni: 1, risk: ['knee'] }),
+s_glute: M('누워서 다리 4자로 당기기', 'post', 'glute', 30, ['둔근'], ['누워서 한쪽 발목을 반대쪽 허벅지에 올립니다.', '아래쪽 허벅지 뒤를 두 손으로 잡아 가슴 쪽으로 당깁니다.'], '올린 다리 쪽 엉덩이', '무릎이 아프거나 엉덩관절 앞이 집히면 멈추세요.', { uni: 1, risk: ['knee'], floor: 1 }),
+s_hip: M('한쪽 무릎 꿇고 골반 밀기', 'post', 'hip', 30, ['대퇴사두'], ['한쪽 무릎을 꿇고 반대 발을 앞에 둡니다.', '꿇은 쪽 엉덩이를 조이며 골반을 앞으로 밉니다.'], '꿇은 다리의 엉덩관절 앞', '허리를 꺾지 말고 골반째 미세요. 무릎 밑에 매트를 까세요.', { uni: 1, risk: ['knee'], floor: 1 }),
+s_groin: M('발바닥 붙이고 앉기', 'post', 'groin', 30, ['내전근'], ['바닥에 앉아 두 발바닥을 붙이고 발을 잡습니다.', '등을 펴고 무릎이 바닥 쪽으로 내려가게 둡니다.'], '안쪽 허벅지', '무릎을 세게 누르거나 튕기지 마세요.', { floor: 1 }),
+s_ham: M('누워서 다리 들기', 'post', 'ham', 30, ['햄스트링'], ['누워서 한쪽 허벅지 뒤를 두 손으로 잡습니다.', '무릎을 천천히 펴며 다리를 머리 쪽으로 당깁니다.'], '올린 다리의 허벅지 뒤', '무릎 관절을 잡고 당기지 마세요. 손이 안 닿으면 수건을 걸어요.', { uni: 1, floor: 1 }),
+s_lat: M('엉덩이 뒤로 앉으며 팔 뻗기', 'post', 'lat', 30, ['등'], ['네발로 엎드려 무릎을 조금 벌리고 두 손을 앞으로 뻗습니다.', '엉덩이를 뒤꿈치 쪽으로 보내며 가슴을 내립니다.'], '등과 겨드랑이 아래', '무릎이 불편하면 무릎을 더 벌리거나 엉덩이를 덜 내리세요.', { risk: ['shoulder', 'knee'], floor: 1 }),
+};
+const FLEX = { hip: '엉덩관절 앞', groin: '안쪽 허벅지', ham: '허벅지 뒤', quad: '허벅지 앞', glute: '엉덩이', calf: '종아리', chest: '가슴', lat: '등 옆', rear: '어깨 뒤', tri: '팔 뒤' };
+const AREA = { 대퇴사두: ['quad', 'hip'], 햄스트링: ['ham'], 둔근: ['glute', 'hip'], 종아리: ['calf'], 가슴: ['chest'], 등: ['lat'], '어깨 뒤': ['rear'], '어깨 옆': ['rear'], '어깨 앞': ['chest'], 삼두: ['tri'], 승모: ['rear'], 이두: ['chest'] };
+const GAP = 5; // seconds to get into the next position
+const seconds = steps => steps.reduce((a, s) => a + s.sec + GAP, 0);
+const spread = ids => ids.flatMap(id => (ST[id].uni ? [1, 2] : [0]).map(side => ({ id, side, sec: ST[id].sec })));
+const safe = (id, pain) => !ST[id].risk.some(r => pain.includes(r));
+/* Moving warm-up, about 5 minutes at most: raise the pulse, then only the joints today's exercises use. */
+function before(items, pain = []) {
+  const legs = i => { const e = C.EX[i.ex]; return ['leg', 'hinge'].includes(e.grp) || i.ex === 'shadow' || i.ex === 'sprawl' || e.grp === 'power' && e.m.some(m => m === '대퇴사두' || m === '둔근'); };
+  const low = items.some(legs), up = items.some(i => ['push', 'press', 'pull', 'arm'].includes(C.EX[i.ex].grp)), squat = items.some(i => C.EX[i.ex].grp === 'leg');
+  const want = ['w_march', ...(low ? ['w_ankle', 'w_lunge', squat ? 'w_squat' : 'w_hinge'] : []), ...(up ? ['w_arm', 'w_wall'] : []), ...(low && up ? [] : up ? ['w_rot'] : ['w_swing'])], out = want.filter(id => safe(id, pain));
+  for (const id of ['w_bridge', 'w_cat', 'w_hinge', 'w_arm', 'w_swing']) if (out.length < 4 && !out.includes(id) && safe(id, pain)) out.push(id); // fill what pain removed
+  return spread(out);
+}
+/* order = body areas, most wanted first. Standing stretches come first and floor ones last, so the user lies down once. */
+function pick(order, rounds, pain, most) {
+  const ids = []; for (const a of order) { const id = Object.keys(ST).find(k => ST[k].kind === 'post' && ST[k].b === a); if (id && safe(id, pain) && ids.length < most) ids.push(id); }
+  return ids.sort((a, b) => ST[a].floor - ST[b].floor).flatMap(id => Array.from({ length: rounds }, () => spread([id])).flat());
+}
+/* Held stretches for the muscles worked today, hardest-worked first. */
+function after(items, rounds = 1, pain = []) {
+  const v = {}; for (const i of items) { const e = C.EX[i.ex], n = Array.isArray(i.sets) ? i.sets.length : i.sets; for (const [l, k] of [[e.m, 1], [e.s, .5]]) for (const m of l) (AREA[m] || []).forEach((a, x) => { v[a] = (v[a] || 0) + n * k * (x ? .6 : 1); }); }
+  return pick(Object.keys(FLEX).filter(a => v[a]).sort((a, b) => v[b] - v[a]), rounds, pain, 5);
+}
+/* Rest day: whole body, the areas stretched least this week first. */
+function only(log, now, rounds = 1, pain = []) { const w = week(log, now).sec; return pick(Object.keys(FLEX).sort((a, b) => (w[a] || 0) - (w[b] || 0)), rounds, pain, 7); }
+function week(log, now) {
+  const sec = {}, days = new Set(); let total = 0;
+  for (const f of log || []) if (f.date <= now && now - f.date < 7 * DAY) for (const id in f.done) if (ST[id]?.kind === 'post') { days.add(new Date(f.date).toDateString()); sec[ST[id].b] = (sec[ST[id].b] || 0) + f.done[id]; total += f.done[id]; }
+  return { sec, days: days.size, total };
+}
+const api = { ST, FLEX, GAP, before, after, only, week, seconds };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Flow = api;
+})(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Moving exercise figures. Joints come from two-bone IK so limb length never changes.
    Pose keys: h hip, t torso lean (deg, + = forward), w hand, f foot, w2/f2 far side,
    th/sh thigh+shin angles, ua/fa upper arm+forearm angles (deg from straight down, + = forward), nod neck angle, sy shoulder shift, to toe. */
@@ -391,6 +457,7 @@ const stand = { h: [100, 86], t: 2, f: [100, 160] };
 const guard = { h: [94, 90], t: 6, f: [116, 160], f2: [74, 160], w: [122, 36], w2: [116, 42] };
 const L = { // lying on a bench, head to the left
   h: [110, 118], t: -90, f: [140, 160] };
+const info = id => root.Core?.EX[id] || root.Flow?.ST[id] || { name: id, m: [] };
 const FIGS = {
 squat: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [107, 52] }, { h: [72, 126], t: 42, f: [100, 160], w: [112, 102] }], eq: 'barback' },
 goblet: { p: [{ h: [98, 86], t: 4, f: [100, 160], w: [116, 56] }, { h: [74, 127], t: 28, f: [100, 160], w: [112, 102] }], eq: 'dbv' },
@@ -445,9 +512,31 @@ farmer: { p: [{ h: [100, 88], t: 2, f: [120, 160], f2: [82, 157], w: [102, 91], 
 shadow: { p: [guard, { ...guard, t: 10, w: [148, 38] }, guard, { ...guard, h: [98, 90], t: 14, w2: [156, 40] }], loop: 1, eq: '', ms: 700 },
 sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 115], t: 74, f: [24, 150], f2: [28, 153], w: [133, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [14, 157], f2: [15.5, 159], w: [130, 161], w2: [126, 161] }], eq: '', ms: 560, hold: 90, lift: 6 },
 bikeint: { p: [[12, 0], [0, 12], [-12, 0], [0, -12]].map(([x, y]) => ({ h: [78, 80], t: 34, f: [106 + x, 136 + y], f2: [106 - x, 136 - y], w: [136, 66] })), loop: 1, ms: 330, eq: '', set: '<circle class="wheel" cx="156" cy="138" r="24"/><circle class="wheel" cx="106" cy="136" r="12"/><path class="prop" d="M66 88H88M78 88L104 136L156 138L138 66"/>' },
+/* warm-up moves (w_) and stretches (s_). only = the one side that works, kn/ft = drawn knee and foot in front view, cv = rounded back */
+w_march: { p: [{ h: [100, 86], t: 2, f: [100, 160], f2: [116, 124], w: [122, 64], w2: [90, 88] }, { h: [100, 86], t: 2, f: [100, 160], f2: [101, 160], w: [104, 88], w2: [104, 88] }, { h: [100, 86], t: 2, f: [116, 124], f2: [100, 160], w: [90, 88], w2: [122, 64] }, { h: [100, 86], t: 2, f: [101, 160], f2: [100, 160], w: [104, 88], w2: [104, 88] }], eq: '', loop: 1, ms: 420 },
+w_arm: { p: [0, 90, 180, 270, 360].map(a => ({ ...stand, t: 0, ua: a, fa: a })), eq: '', ms: 420, hold: 0 },
+w_cat: { box: '24 42 128 128', p: [{ h: [76, 122], t: 77, th: 0, sh: -90, w: [121, 160], cv: 15, nod: -30 }, { h: [76, 122], t: 77, th: 0, sh: -90, w: [121, 160], cv: -17, nod: 56 }], eq: '', eb: -1, hold: 500 },
+w_rot: { box: '24 42 128 128', p: [{ h: [76, 122], t: 79, th: 0, sh: -90, w: [110, 150], w2: [122, 160], nod: 24 }, { h: [76, 122], t: 76, th: 0, sh: -90, w: [126, 63], w2: [122, 160], nod: -20 }], eq: '', hold: 420 },
+w_lunge: { box: '10 20 152 152', p: [{ h: [84, 124], t: 62, f: [120, 160], f2: [16, 156], w: [132, 152], w2: [126, 161] }, { h: [84, 126], t: 62, f: [120, 160], f2: [16, 156], w: [130, 54], w2: [126, 161], nod: -24 }], eq: '', hold: 500 },
+w_swing: { p: [{ h: [92, 86], t: 0, th: 48, sh: 36, f2: [92, 160], w: [84, 88], w2: [132, 60] }, { h: [92, 86], t: 8, th: -24, sh: -44, f2: [92, 160], w: [86, 88], w2: [132, 60] }], eq: '', only: 'near', ms: 620, hold: 60, set: '<path class="prop" d="M136 20V164"/>' },
+w_ankle: { p: [{ h: [94, 90], t: 4, f: [122, 160], f2: [70, 160], w: [142, 56] }, { h: [106, 97], t: 4, f: [122, 160], f2: [70, 158], w: [143, 62] }], eq: '', only: 'near', hold: 700, set: '<path class="prop" d="M150 20V164"/>' },
+w_squat: { p: [{ h: [98, 86], t: 2, f: [100, 160], w: [112, 82] }, { h: [72, 128], t: 34, f: [100, 160], w: [144, 86] }], eq: '' },
+w_hinge: { p: [{ h: [98, 86], t: 2, f: [100, 160], w: [104, 80] }, { h: [78, 90], t: 66, f: [100, 160], w: [84, 88] }], eq: '', eb: 1 },
+w_bridge: { box: '18 34 136 136', p: [{ h: [106, 156], t: -90, f: [136, 160], w: [108, 158] }, { h: [99, 132], t: -121, f: [136, 160], w: [108, 158], nod: 31 }], eq: '', hold: 600 },
+w_wall: { p: [{ h: [96, 86], t: 4, f: [98, 160], w: [131, 50] }, { h: [98, 86], t: 7, f: [98, 160], w: [131, 2] }], eq: '', hold: 420, set: '<path class="prop" d="M139 -24V164"/>' },
+s_hip: { p: [{ h: [84, 122], t: 0, f: [118, 160], f2: [47, 160], w: [90, 116] }, { h: [97, 126], t: -4, f: [118, 160], f2: [47, 160], w: [100, 118] }], eq: '', only: 'far', hold: 1500 },
+s_quad: { p: [{ h: [96, 86], t: 0, th: 0, sh: -60, f2: [96, 160], w: [78, 88], w2: [134, 58] }, { h: [96, 86], t: 0, th: -4, sh: -152, f2: [96, 160], w: [76, 88], w2: [134, 58] }], eq: '', only: 'near', hold: 1500, eb: 1, set: '<path class="prop" d="M140 20V164"/>' },
+s_ham: { box: '20 10 162 162', p: [{ h: [100, 156], t: -90, th: 118, sh: 58, f2: [174, 160], w: [96, 140] }, { h: [100, 156], t: -90, th: 172, sh: 164, f2: [174, 160], w: [98, 124] }], eq: '', only: 'near', hold: 1500 },
+s_glute: { box: '28 42 128 128', p: [{ h: [104, 156], t: -90, kn: [124, 147], ft: [131, 128], f2: [142, 146], w: [112, 138] }, { h: [104, 154], t: -90, kn: [120, 141], ft: [116, 121], f2: [142, 110], w: [103, 127] }], eq: '', only: 'near', hold: 1500 },
+s_groin: { box: '36 42 128 128', v: 'f', p: [{ y: 146, kn: [38, 132], ft: [5, 158], w: [8, 150] }, { y: 146, sy: 6, kn: [46, 150], ft: [5, 158], w: [8, 152] }], eq: '', eb: -1, hold: 1500 },
+s_calf: { p: [{ h: [92, 92], t: 10, f: [112, 160], f2: [66, 160], w: [138, 56] }, { h: [98, 99], t: 16, f: [112, 160], f2: [57, 160], w: [141, 60] }], eq: '', only: 'far', hold: 1500, set: '<path class="prop" d="M148 20V164"/>' },
+s_chest: { v: 'f', p: [{ y: 86, w: [38, 32], w2: [-25, 88], f: [12, 160] }, { y: 86, w: [38, 32], w2: [-25, 88], f: [12, 160], nod: -14 }], eq: '', only: 'near', elbow: [38, 56], hold: 1500, set: '<path class="prop" d="M146 6V164"/>' },
+s_rear: { v: 'f', p: [{ y: 86, w: [28, 62], w2: [-24, 84], f: [12, 160] }, { y: 86, w: [-30, 50], w2: [2, 54], f: [12, 160] }], eq: '', over: 1, only: 'near', eb: -1, hold: 1500 },
+s_lat: { box: '40 42 128 128', p: [{ h: [70, 128], t: 74, th: 34, sh: -90, w: [142, 158], nod: 10 }, { h: [62, 139], t: 97, th: 55, sh: -90, w: [155, 161], nod: 4 }], eq: '', hold: 1500 },
+s_tri: { v: 'f', p: [{ y: 86, w: [3, 30], w2: [-24, 84], f: [12, 160] }, { y: 86, w: [2, 38], w2: [22, 17], f: [12, 160], nod: -4 }], eq: '', over: 1, only: 'near', elbow: [24, 18], hold: 1500 },
 walk: { p: [{ h: [98, 80], t: 8, f: [120, 146], f2: [80, 153], w: [92, 82], w2: [122, 72] }, { h: [98, 78], t: 8, f: [100, 151], f2: [102, 144], w: [106, 82], w2: [106, 82] }, { h: [98, 80], t: 8, f: [80, 153], f2: [120, 146], w: [122, 72], w2: [92, 82] }], eq: '', set: '<path class="prop" d="M40 164L164 144M164 144V70L148 66"/>' },
 };
-const mix = (a, b, k) => { const o = {}; for (const i in a) { const x = a[i], y = b[i] ?? x; o[i] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : x + (y - x) * k; } return o; };
+const mix = (a, b, k) => { const o = {}; for (const i in { ...a, ...b }) { const x = a[i] ?? (typeof b[i] === 'number' ? 0 : b[i]), y = b[i] ?? (typeof x === 'number' && ['nod', 'sy', 'cv'].includes(i) ? 0 : x); o[i] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : x + (y - x) * k; } return o; };
 function ik(a, c, l1, l2, s) {
   let dx = c[0] - a[0], dy = c[1] - a[1], d = Math.hypot(dx, dy) || .01;
   if (d > l1 + l2 - .1) { const k = (l1 + l2 - .1) / d; dx *= k; dy *= k; d *= k; }
@@ -456,25 +545,25 @@ function ik(a, c, l1, l2, s) {
 }
 const fk = (a, d1, d2, l1, l2) => { const j = [a[0] + l1 * Math.sin(rad(d1)), a[1] + l1 * Math.cos(rad(d1))]; return [j, [j[0] + l2 * Math.sin(rad(d2)), j[1] + l2 * Math.cos(rad(d2))]]; };
 const n = v => v.toFixed(1), ln = (c, ...p) => `<path class="${c}" d="M${p.map(q => n(q[0]) + ' ' + n(q[1])).join('L')}"/>`, ci = (c, p, r) => `<circle class="${c}" cx="${n(p[0])}" cy="${n(p[1])}" r="${r}"/>`;
-const SEG = { 대퇴사두: 'th', 햄스트링: 'th', 둔근: 'gl', 종아리: 'sh', 가슴: 'to', 등: 'to', 복근: 'to', 허리: 'to', 심폐: 'to', '어깨 앞': 'de', '어깨 옆': 'de', '어깨 뒤': 'de', 회전근개: 'de', 승모: 'nk', 목: 'nk', 이두: 'ua', 삼두: 'ua', 전완: 'fa' };
+const SEG = { 대퇴사두: 'th', 햄스트링: 'th', 둔근: 'gl', 내전근: 'th', 종아리: 'sh', 가슴: 'to', 등: 'to', 복근: 'to', 허리: 'to', 심폐: 'to', '어깨 앞': 'de', '어깨 옆': 'de', '어깨 뒤': 'de', 회전근개: 'de', 승모: 'nk', 목: 'nk', 이두: 'ua', 삼두: 'ua', 전완: 'fa' };
 const db = p => `<path class="iron" d="M${n(p[0] - 9)} ${n(p[1])}h18"/><path class="iron2" d="M${n(p[0] - 9)} ${n(p[1] - 5)}v10M${n(p[0] + 9)} ${n(p[1] - 5)}v10"/>`;
 const plate = (p, r = 19) => ci('plate', p, r) + ci('hub', p, 4);
 const cable = (a, p) => ln('cable', a, p) + ci('pulley', a, 5);
 function frame(id, k) {
-  const g = FIGS[id], q = pose(g, k), on = {}; for (const m of (root.Core ? root.Core.EX[id].m : [])) on[SEG[m]] = 1;
-  const c = (s, far) => (far ? 'far' : 'near') + (on[s] ? ' on' : '');
+  const g = FIGS[id], q = pose(g, k), on = {}; for (const m of info(id).m) on[SEG[m]] = 1;
+  const hot = far => !g.only || g.only === (far ? 'far' : 'near'), c = (s, far) => (far ? 'far' : 'near') + (on[s] && hot(far) ? ' on' : '');
   let o = '<path class="floor" d="M6 166H194"/>' + (g.set || '');
   if (g.v === 'f') {
     const cx = 100, sy = q.y - T + (q.sy || 0), hd = [cx + 20 * Math.sin(rad(q.nod || 0)), sy - 20 * Math.cos(rad(q.nod || 0))], M = p => [200 - p[0], p[1]];
     const arm = (w, s) => { const a = [cx + 17, sy + 2]; return g.elbow ? [a, [cx + g.elbow[0], g.elbow[1]], w] : [a, ...ik(a, w, U, F, s)]; };
-    const leg = (() => { const a = [cx + 8, q.y], [kn, ft] = ik(a, [cx + q.f[0], q.f[1]], H, S, 1); return [a, kn, ft]; })();
+    const leg = (() => { const a = [cx + 8, q.y]; if (q.kn) return [a, [cx + q.kn[0], q.kn[1]], [cx + q.ft[0], q.ft[1]]]; const [kn, ft] = ik(a, [cx + q.f[0], q.f[1]], H, S, 1); return [a, kn, ft]; })(), leg2 = q.kn2 ? [[cx - 8, q.y], [cx + q.kn2[0], q.kn2[1]], [cx + q.ft2[0], q.ft2[1]]] : leg.map(M), hue = (s, far) => c(s, far).replace('far', 'near');
     const R = arm([cx + q.w[0], q.w[1]], g.eb), l = q.w2 ? (() => { const a = [cx - 17, sy + 2], w = [cx + q.w2[0], q.w2[1]]; return [a, ...ik(a, w, U, F, 1)]; })() : R.map(M);
-    for (const A of [leg, leg.map(M)]) o += ln(c('th'), A[0], A[1]) + ln(c('sh'), A[1], A[2]) + ln('near foot', A[2], [A[2][0] + (A[2][0] > 100 ? 5 : -5), A[2][1] + 4]);
-    if (on.gl) o += ci('spot', [cx, q.y], 9);
+    for (const [A, z] of [[leg, 0], [leg2, 1]]) o += ln(hue('th', z), A[0], A[1]) + ln(hue('sh', z), A[1], A[2]) + ln('near foot', A[2], [A[2][0] + (A[2][0] > 100 ? 5 : -5), A[2][1] + 4]);
+    if (on.gl) o += ci('spot', [cx + (g.only === 'far' ? -7 : 0), q.y], 9);
     o += `<path class="body ${on.to ? 'on' : ''}" d="M${cx - 16} ${n(sy + 1)}L${cx + 16} ${n(sy + 1)}L${cx + 9} ${n(q.y)}L${cx - 9} ${n(q.y)}Z"/>` + ln(c('nk') + ' neck', [cx, sy], hd) + ci('head', hd, 10.5);
     if (g.eq === 'cable1') o += cable(g.at, R[2]);
     if (g.eq === 'cablep') o += cable(g.at, [97, q.w[1]]);
-    for (const A of [R, l]) o += ln(c('ua'), A[0], A[1]) + ln(c('fa'), A[1], A[2]) + (on.de ? ci('spot', A[0], 7) : '');
+    for (const [A, z] of [[R, 0], [l, 1]]) o += (g.over ? ln('halo', ...A) : '') + ln(hue('ua', z), A[0], A[1]) + ln(hue('fa', z), A[1], A[2]) + (on.de && hot(z) ? ci('spot', A[0], 7) : '');
     if (g.eq === 'dbh') o += db(R[2]) + db(l[2]);
     if (g.eq === 'grip2') o += ci('hub', R[2], 4) + ci('hub', l[2], 4);
     if (g.eq === 'barh') o += cable(g.at, [100, R[2][1]]) + ln('iron', [48, R[2][1] + 3], [100, R[2][1]], [152, R[2][1] + 3]);
@@ -483,13 +572,13 @@ function frame(id, k) {
   }
   const h = q.h, sh = [h[0] + T * Math.sin(rad(q.t)), h[1] - T * Math.cos(rad(q.t))], na = rad(q.t + (q.nod || 0)), hd = [sh[0] + 20 * Math.sin(na), sh[1] - 20 * Math.cos(na)];
   const arm = (w, u) => [sh, ...(u !== undefined ? fk(sh, u, q.fa, U, F) : ik(sh, w, U, F, g.eb ?? -1))];
-  const leg = (f, th) => [h, ...(th !== undefined ? fk(h, th, q.sh, H, S) : ik(h, f, H, S, 1))];
-  const A = arm(q.w, q.ua), G = leg(q.f, q.th), A2 = q.w2 ? arm(q.w2) : null, G2 = q.f2 ? leg(q.f2) : null;
+  const leg = (f, th, kn) => kn ? [h, kn, f] : [h, ...(th !== undefined ? fk(h, th, q.sh, H, S) : ik(h, f, H, S, 1))];
+  const A = arm(q.w, q.ua), G = leg(q.kn ? q.ft : q.f, q.th, q.kn), A2 = q.w2 ? arm(q.w2) : null, G2 = q.f2 ? leg(q.f2) : null;
   const dl = (X, far) => ln(c('th', far), X[0], X[1]) + ln(c('sh', far), X[1], X[2]) + ln((far ? 'far' : 'near') + ' foot', X[2], far || !q.to ? foot(X, id) : q.to);
   const da = (X, far) => ln(c('ua', far), X[0], X[1]) + ln(c('fa', far), X[1], X[2]);
   if (A2) o += da(A2, 1); if (G2) o += dl(G2, 1);
   if (g.eq === 'barback') o += plate([sh[0] - 5, sh[1] - 3]);
-  o += dl(G) + (on.gl ? ci('spot', h, 10) : '') + ln('trunk' + (on.to ? ' on' : ''), h, sh) + ln(c('nk') + ' neck', sh, hd) + ci('head', hd, 10.5);
+  o += dl(G) + (on.gl ? ci('spot', h, 10) : '') + (q.cv ? `<path class="trunk${on.to ? ' on' : ''}" d="M${n(h[0])} ${n(h[1])}Q${n((h[0] + sh[0]) / 2)} ${n((h[1] + sh[1]) / 2 + q.cv)} ${n(sh[0])} ${n(sh[1])}"/>` : ln('trunk' + (on.to ? ' on' : ''), h, sh)) + ln(c('nk') + ' neck', sh, hd) + ci('head', hd, 10.5);
   const fa = g.face ?? 1; o += ln('nose', [hd[0] + fa * 9 * Math.cos(na), hd[1] + fa * 9 * Math.sin(na)], [hd[0] + fa * 13 * Math.cos(na), hd[1] + fa * 13 * Math.sin(na)]);
   if (g.eq === 'cable') o += cable(g.at, A[2]);
   if (g.eq === 'bar') o += plate(A[2]);
@@ -522,7 +611,7 @@ function at(g, ms) {
   if (g.loop) return (i % m) + (g.ms < 500 ? f : ease(f));
   const c = 2 * (m - 1); i %= c; return i < m - 1 ? i + ease(f) : c - i - ease(f);
 }
-const svg = (id, k = 0) => `<svg viewBox="0 -30 200 202" role="img" aria-label="${root.Core ? root.Core.EX[id].name : id} 동작 그림">${frame(id, k)}</svg>`;
+const svg = (id, k = 0) => `<svg viewBox="${FIGS[id].box || '0 -30 200 202'}" role="img" aria-label="${info(id).name} 동작 그림">${frame(id, k)}</svg>`;
 let live = null;
 function play(el, id) {
   stop(); el.innerHTML = svg(id); const s = el.firstChild, g = FIGS[id], t0 = performance.now(); let prev = 0;
@@ -571,9 +660,9 @@ window.Store = { load, save, parse, native, isNative: !!nat };
 })();
 </script><script>(async function () {
 'use strict';
-const C = Core, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
+const C = Core, W = Flow, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ v: 2, profile: null, mode: 'gym', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {} });
+const fresh = () => ({ v: 2, profile: null, mode: 'gym', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], flow: null });
 const fill = s => {
   const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } };
   if ((s.v || 1) < 2) { n.v = 2; if (n.pid.gym === 'gym_full') { n.pid.gym = 'gym_fighter'; view.moved = 1; } } // v2: the goal became a fighter's physique
@@ -603,7 +692,7 @@ const bell = () => { beep(1046, .5); beep(1318, .5, .18); beep(1568, .7, .36); b
 const buzz = k => { Store.native({ type: 'haptic', kind: k || 'light' }) || navigator.vibrate?.(k ? 200 : 20); };
 function speak(t) { if (!S.set.voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u); } catch { } }
 async function awake(on) { if (Store.native({ type: 'awake', on })) return; try { if (on && !lock) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => lock = null); } else if (!on) { await lock?.release(); lock = null; } } catch { } }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.active) { awake(true); draw(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (S.active || S.flow)) { awake(true); draw(); } });
 function toast(t, act, label) { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; if (act) { const b = document.createElement('button'); b.dataset.a = act; b.textContent = label; e.append(b); } document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), act ? 7000 : 3800); }
 const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.4"/></svg>';
 /* Only the changed digits move. The final number is plain text from the start, so nothing depends on the animation. */
@@ -617,18 +706,23 @@ function today() {
   const ph = b.phase, info = ph.deload ? '이번 주는 회복 주간이에요. 무게는 그대로, 세트는 절반만 해요.' : ph.week <= 2 ? `${ph.week}주차 · 3회쯤 더 할 수 있을 때 세트를 끝내요.` : `${ph.week}주차 · 2회쯤 더 할 수 있을 때 세트를 끝내요.`;
   return `<main><header class="hero">${seg('mode', [['gym', '헬스'], ['mma', 'MMA']], S.mode)}
   ${A ? `<h1>${esc(A.title)}</h1><p class="s" style="margin-top:8px">하던 운동이 남아 있어요. ${A.items.reduce((n, i) => n + i.sets.length, 0)}세트 완료</p><button class="go" data-a="resume">이어서 하기</button>`
-    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? ' (걷기 20분 포함)' : ''}</p><p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
+    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? ' (걷기 20분 포함)' : ''}</p>${S.pre || S.post ? `<p style="margin-top:2px;font-weight:600">${[S.pre && '앞에 준비운동 ' + mins(W.before(b.items, S.pain)), S.post && '끝나고 스트레칭 ' + mins(W.after(b.items, S.post, S.pain))].filter(Boolean).join(' · ')}</p>` : ''}<p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
   ${hrs < 20 && !A ? `<p class="warn">마지막 운동이 ${Math.max(1, Math.round(hrs))}시간 전이에요. 근육통이 있으면 하루 쉬는 편이 좋아요.</p>` : ''}
   <h2>오늘 상태</h2>${seg('cond', [[0, '피곤해요'], [1, '보통이에요']], S.cond)}
   <div style="height:8px"></div>${seg('minutes', [[30, '30분'], [45, '45분'], [60, '60분'], [90, '제한 없음']], S.minutes)}
   ${S.mode === 'gym' ? `<div style="height:8px"></div>${seg('cardio', [[1, '끝나고 걷기 20분'], [0, '걷기 안 함']], S.cardio)}` : ''}
+  <div style="height:8px"></div>${seg('pre', [[1, '준비운동 하기'], [0, '준비운동 안 함']], S.pre)}
+  <div style="height:8px"></div>${seg('post', [[1, '스트레칭 짧게'], [2, '길게'], [0, '안 함']], S.post)}
   <div class="row" style="margin-top:12px"><small style="flex:none">불편한 곳</small><div class="wrap">${Object.entries(C.PAIN).map(([k, t]) => `<button class="chip" data-a="pain" data-v="${k}" aria-pressed="${S.pain.includes(k)}">${t}</button>`).join('')}</div></div>
   ${S.pain.length ? '<p class="warn">부담이 큰 운동을 다른 운동으로 바꿨어요. 아픈 느낌이 계속되면 운동을 멈추고 진료를 받으세요.</p>' : ''}
   <div class="row" style="margin-top:22px"><h2 class="x" style="margin:0">오늘 할 운동</h2><button class="plain" data-a="edit">편집</button></div>
   ${P.days.length > 1 ? seg('day', P.days.map((d, i) => [i, d.name]), day()) : ''}
-  <ul>${A ? A.items.map(i => `<li class="ex">${Fig.svg(i.ex, .9)}<div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>${count(i)} 완료</small></div><div class="w">${i.sets.length >= i.n ? '✓' : ''}</div></li>`).join('') : b.items.map(i => li(i)).join('')}</ul>
+  <ul>${A ? A.items.map(i => `<li class="ex">${Fig.svg(i.ex, .9)}<div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>${count(i)} 완료</small></div><div class="w">${i.sets.length >= i.n ? '✓' : ''}</div></li>`).join('') : (S.pre ? flowList('준비운동', W.before(b.items, S.pain)) : '') + b.items.map(i => li(i)).join('') + (S.post ? flowList('마무리 스트레칭', W.after(b.items, S.post, S.pain)) : '')}</ul>
+  ${A ? '' : `<button data-a="stretch" style="width:100%;margin-top:14px">쉬는 날 스트레칭만 하기 · ${mins(W.only(S.flex, now(), 1, S.pain))}</button>`}
   <h2>루틴 고르기</h2>${C.PROGRAMS.filter(p => p.mode === S.mode).map(p => `<button class="prog" data-a="pid" data-v="${p.id}" aria-pressed="${p.id === P.id}"><b>${p.name}</b> <small>${p.tag}</small><br><small>${p.desc}</small></button>`).join('')}</main>${nav()}`;
 }
+const mins = steps => Math.max(1, Math.round(W.seconds(steps) / 60)) + '분';
+const flowList = (t, steps) => { const ids = [...new Set(steps.map(x => x.id))]; return `<li><details><summary>${t} <small>${mins(steps)} · ${ids.length}가지</small></summary><ul>${ids.map(id => `<li class="ex">${Fig.svg(id, 1)}<div class="x" style="flex:1"><b>${W.ST[id].name}</b><small>${W.ST[id].uni ? '한쪽 ' : ''}${say(W.ST[id].sec)}${steps.filter(x => x.id === id && x.side < 2).length > 1 ? ' × 2번' : ''} · ${W.ST[id].feel}</small></div></li>`).join('')}</ul><p class="s" style="padding:8px 0">${t === '준비운동' ? '운동 전에는 멈춰서 오래 늘리지 않고 움직이며 풀어요. 무거운 운동은 이어서 웜업 세트로 준비해요.' : '근육통을 줄이는 효과는 거의 없고, 몸을 유연하게 하는 시간이에요. 유연성을 늘리려면 한 부위 60초씩 주 2일 이상이 권장돼요. 길게를 고르면 60초예요.'} 관절이 아프거나 저리면 바로 멈추세요.</p></details></li>`; };
 const ICON = { today: '<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>', log: '<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>' };
 const nav = () => `<nav aria-label="메뉴">${[['today', '오늘'], ['log', '기록'], ['me', '내 몸']].map(([k, t]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</nav>`;
 
@@ -639,8 +733,8 @@ function startWorkout() {
   S.active = { pid: b.pid, di: b.di, title: b.title, mode: S.mode, deload: b.phase.deload, start: now(), idx: 0, rest: null, clock: null, items: b.items.map(i => prep(i)) };
   const seen = new Set(); // full warm-up once per half of the body, one lighter set after that
   for (const i of S.active.items) if (i.warm.length) { const half = ['leg', 'hinge'].includes(C.EX[i.ex].grp); if (seen.has(half)) i.warm = i.warm.slice(-2, -1); seen.add(half); }
-  if (S.set.voice) speak(b.title + ' 시작합니다. 첫 운동은 ' + EXN(b.items[0].ex) + '입니다.');
-  Store.native({ type: 'ask' }); awake(true); save(); draw();
+  if (S.set.voice && !S.pre) speak(b.title + ' 시작합니다. 첫 운동은 ' + EXN(b.items[0].ex) + '입니다.');
+  Store.native({ type: 'ask' }); awake(true); if (S.pre && startFlow('pre', W.before(b.items, S.pain))) { } save(); draw();
 }
 function prep(i) { const p = sugg(i); return { ...i, n: i.sets, sets: [], plan: p, cur: { w: p.w, r: p.r }, warm: C.warmup(i.ex, p.w), wd: 0 }; }
 function plateView(i) {
@@ -721,6 +815,7 @@ function endRest(auto) {
 }
 function startClock(ready) { const i = cur(), len = C.EX[i.ex].type === 'round' ? i.lo : i.cur.r; S.active.clock = { ready, len, end: now() + (ready || len) * 1000, total: ready || len, said: 0 }; if (!ready) bell(); save(); draw(); }
 function tick() {
+  if (S.flow && !view.min) return flowTick();
   const A = S.active; if (!A) return; const el = $('#el'); if (el) el.textContent = fmt((now() - A.start) / 1000);
   const t = A.rest || A.clock; if (!t) return;
   const left = Math.ceil((t.end - now()) / 1000), c = $('#count'), arc = $('#arc');
@@ -742,7 +837,42 @@ const volOf = h => h.items.reduce((a, i) => a + i.sets.reduce((b, s) => b + (C.u
 function summary() {
   const { h, pr } = view.sum;
   return `<main><header class="hero"><h1>${esc(h.title)} 완료</h1></header><div class="stat"><div><b>${h.min}분</b><small>운동 시간</small></div><div><b>${h.items.reduce((a, i) => a + i.sets.length, 0)}</b><small>세트</small></div><div><b>${Math.round(volOf(h)).toLocaleString()}</b><small>총 kg</small></div></div>
-  ${pr.length ? `<p class="warn"><b>최고 기록</b> ${pr.map(EXN).join(', ')}</p>` : ''}<h2>다음번 무게</h2><ul>${h.items.filter(i => C.loaded(i.ex)).map(i => { const g = { lo: i.lo, hi: i.hi, rir: i.sets[0].rir ?? 2 }, s = C.suggest(i.ex, S.profile, S.hist, { ...g, rir: 2 }), o = i.sets[i.sets.length - 1].w; return `<li class="ex"><div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>오늘 ${kg(o)} × ${i.sets.map(x => x.r).join(', ')}</small></div><div class="w">${kg(s.w)}${s.w > o ? ' ↑' : s.w < o ? ' ↓' : ''}</div></li>`; }).join('')}</ul></main><div class="foot-act"><button class="go" data-a="closesum">확인</button></div>`;
+  ${pr.length ? `<p class="warn"><b>최고 기록</b> ${pr.map(EXN).join(', ')}</p>` : ''}<h2>다음번 무게</h2><ul>${h.items.filter(i => C.loaded(i.ex)).map(i => { const g = { lo: i.lo, hi: i.hi, rir: i.sets[0].rir ?? 2 }, s = C.suggest(i.ex, S.profile, S.hist, { ...g, rir: 2 }), o = i.sets[i.sets.length - 1].w; return `<li class="ex"><div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>오늘 ${kg(o)} × ${i.sets.map(x => x.r).join(', ')}</small></div><div class="w">${kg(s.w)}${s.w > o ? ' ↑' : s.w < o ? ' ↓' : ''}</div></li>`; }).join('')}</ul></main><div class="foot-act">${S.post ? `<div class="row"><button data-a="closesum" style="min-height:60px;flex:none;min-width:84px">확인</button><button class="go" data-a="cool">마무리 스트레칭 ${mins(W.after(h.items, S.post, S.pain))}</button></div>` : '<button class="go" data-a="closesum">확인</button>'}</div>`;
+}
+
+/* ---------- warm-up and stretching ---------- */
+function startFlow(kind, steps) {
+  if (!steps.length) return 0; unlock(); view.min = 0;
+  S.flow = { kind, steps, i: 0, date: now(), done: {}, ready: 1, total: W.GAP, end: now() + W.GAP * 1000, hold: 0 }; awake(true); flowSay(); return 1;
+}
+const SIDE = ['', '왼쪽', '오른쪽'];
+function flowSay() { const s = S.flow.steps[S.flow.i], e = W.ST[s.id]; speak([e.name, SIDE[s.side], s.side === 2 ? '' : e.how[0]].filter(Boolean).join('. ')); }
+function flowGo(d, full) {
+  const f = S.flow, s = f.steps[f.i], sec = f.ready ? 0 : full ? s.sec : Math.round(s.sec - (f.hold || f.end - now()) / 1000);
+  if (d > 0 && sec > 0) f.done[s.id] = (f.done[s.id] || 0) + Math.min(s.sec, sec);
+  f.i = Math.max(0, f.i + d); if (f.i >= f.steps.length) return flowEnd();
+  f.ready = 1; f.total = W.GAP; f.end = now() + W.GAP * 1000; f.hold = f.hold ? W.GAP * 1000 : 0; f.b = 0; flowSay(); save(); draw();
+}
+function flowEnd() {
+  const f = S.flow, n = Object.keys(f.done).length; S.flow = null; if (n) { S.flex.push({ date: f.date, kind: f.kind, done: f.done }); S.flex = S.flex.slice(-200); }
+  if (f.kind === 'pre' && S.active) { bell(); const i = cur(); speak('준비운동 끝. 첫 운동은 ' + EXN(i.ex) + '입니다.'); }
+  else { awake(false); view.sum = null; tab = 'today'; if (n) { bell(); speak('수고하셨습니다'); toast('스트레칭을 마쳤어요. 기록 탭에 남겼어요.'); } }
+  save(); draw();
+}
+function flowView() {
+  const f = S.flow, s = f.steps[f.i], e = W.ST[s.id], n = f.steps[f.i + 1], pre = f.kind === 'pre';
+  return `<div class="rest flow"><div class="row"><button data-a="fprev" ${f.i ? '' : 'disabled'}>이전</button><p style="flex:1;text-align:center;font-weight:700">${pre ? '준비운동' : '스트레칭'} ${f.i + 1}/${f.steps.length}</p><button data-a="fnext">넘기기</button></div>
+  <h1 style="text-align:center;margin-top:12px">${e.name}</h1><p style="text-align:center;font-weight:650;margin-top:4px">${[SIDE[s.side] + (s.side ? (pre ? '' : ' 당기기') : ''), f.ready ? '자세 잡기' : pre ? '천천히 움직이기' : '멈춰서 숨쉬기'].filter(Boolean).join(' · ')}</p>
+  <div class="two-up"><div class="fig" id="fig"></div>${ring()}</div>
+  <ol>${e.how.map(t => `<li>${t}</li>`).join('')}</ol><p class="tip"><b>${pre ? '느낌' : '당기는 곳'}</b> ${e.feel}</p><p class="tip"><b>주의</b> ${e.err}</p>
+  <div class="next"><small>${n ? '다음 ' + W.ST[n.id].name + (n.side ? ' ' + SIDE[n.side] : '') : '마지막 동작이에요'}</small><div class="row" style="margin-top:8px"><button data-a="fhold" aria-pressed="${!!f.hold}">${f.hold ? '계속하기' : '잠시 멈춤'}</button><button data-a="fend" style="flex:1">${pre ? '바로 운동하기' : '여기까지 하고 끝내기'}</button></div></div></div>`;
+}
+function flowTick() {
+  const f = S.flow, ms = f.hold || f.end - now(), left = Math.ceil(ms / 1000), c = $('#count'), arc = $('#arc');
+  if (c) c.textContent = Math.max(0, left); if (arc) arc.style.strokeDashoffset = 100 - Math.max(0, ms / 10 / f.total);
+  if (f.hold) return; if (left < -5) { f.hold = 1000; save(); return draw(); } // the phone slept, so wait instead of skipping ahead
+  if (!f.ready && left <= 3 && left > 0 && f.b !== left) { f.b = left; beep(660, .12); }
+  if (left <= 0) { if (f.ready) { const s = f.steps[f.i]; f.ready = 0; f.total = s.sec; f.end = now() + s.sec * 1000; beep(1046, .3); buzz(); save(); draw(1); } else { beep(1318, .4); buzz('heavy'); flowGo(1, 1); } }
 }
 
 /* ---------- log ---------- */
@@ -752,6 +882,10 @@ function habitView() {
   return `<h2>기록이 말해 주는 것</h2>${b.tracked ? `<p>네 번 넘게 한 운동 ${b.tracked}개 중 <b>${b.kept}개</b>는 드는 힘이 그대로거나 올랐어요.${b.kept === b.tracked ? ' 살을 빼는 중이라면 근육을 잘 지키고 있다는 신호예요.' : ''}</p>` : ''}
   ${b.drop.slice(0, 2).map(d => `<p class="warn"><b>${EXN(d.ex)}</b> 최근 두 번이 그 전 두 번보다 ${d.pct}% 약해요. ${fast ? '체중이 너무 빨리 빠지고 있으니 밥을 늘리고 ' : ''}잠과 단백질부터 챙겨 보세요.</p>`).join('')}
   ${b.skip.slice(0, 2).map(d => `<p class="warn"><b>${EXN(d.ex)}</b> 최근 ${d.of}번 중 ${d.n}번 건너뛰었어요. 편집에서 앞으로 옮기거나 다른 운동으로 바꿔 보세요.</p>`).join('')}`;
+}
+function flexView() {
+  const w = W.week(S.flex, now()); if (!S.flex.length) return ''; const few = Object.keys(W.FLEX).sort((a, b) => (w.sec[a] || 0) - (w.sec[b] || 0)).slice(0, 3).map(k => W.FLEX[k]);
+  return `<h2>이번 주 스트레칭</h2><p>${w.days ? `<b>${w.days}일 · ${Math.max(1, Math.round(w.total / 60))}분</b> 했어요. 덜 한 곳은 ${few.join(', ')}예요.` : '최근 7일 동안 한 스트레칭이 없어요.'}</p>`;
 }
 function log() {
   const m = view.month || new Date(new Date().getFullYear(), new Date().getMonth(), 1), days = new Set(S.hist.map(h => dkey(h.date))), first = m.getDay(), n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -763,6 +897,7 @@ function log() {
   <div class="row" style="margin-top:18px"><button class="ico" data-a="mon" data-v="-1" aria-label="지난달">‹</button><b style="flex:1;text-align:center">${m.getFullYear()}년 ${m.getMonth() + 1}월</b><button class="ico" data-a="mon" data-v="1" aria-label="다음 달">›</button></div>
   <div class="cal" style="margin-top:8px">${'일월화수목금토'.split('').map(d => `<em>${d}</em>`).join('')}${'<i></i>'.repeat(first)}${Array.from({ length: n }, (_, k) => { const d = dkey(new Date(m.getFullYear(), m.getMonth(), k + 1)); return `<span class="${days.has(d) ? 'd' : ''} ${d === dkey(now()) ? 't' : ''}">${k + 1}</span>`; }).join('')}</div>
   ${habitView()}
+  ${flexView()}
   <h2>최근 7일 부위별 세트</h2><p class="s" style="margin-bottom:8px">막대가 가운데를 넘으면 주 10세트, 끝까지 차면 20세트예요. 근육을 키울 때 흔히 권하는 범위입니다. 보조로 쓰인 근육은 반 세트로 셌어요.</p>
   ${order.map(k => `<div class="vol"><span>${k}</span><div><i style="width:${Math.min(100, (v[k] || 0) * 5)}%"></i></div><b>${v[k] || 0}</b></div>`).join('')}
   ${ex ? `<h2>무게 변화</h2><select data-in="chart" id="chart-ex" aria-label="운동 고르기">${exs.map(x => `<option value="${x}" ${x === ex ? 'selected' : ''}>${EXN(x)}</option>`).join('')}</select>${chart(S.hist.flatMap(h => h.items.filter(i => i.ex === ex && C.best(i)).map(i => [h.date, C.best(i)])), '추정 1회 최대 무게')}` : ''}
@@ -826,9 +961,9 @@ function sheetView() {
 function draw(keep) {
   const m = $('main'), top = m && keep ? m.scrollTop : 0, st = $('.sheet>div')?.scrollTop || 0; Fig.stop();
   document.body.classList.toggle('mma', (S.active && !view.min ? S.active.mode : view.sum?.h.mode || S.mode) === 'mma');
-  app.innerHTML = (!S.profile ? welcome() : view.sum ? summary() : S.active && !view.min ? workout() : tab === 'log' ? log() : tab === 'me' ? me() : today()) + sheetView();
+  app.innerHTML = (!S.profile ? welcome() : S.flow && !view.min ? flowView() : view.sum ? summary() : S.active && !view.min ? workout() : tab === 'log' ? log() : tab === 'me' ? me() : today()) + sheetView();
   view.pop = view.roll = 0; if (top) $('main').scrollTop = top; const sh = $('.sheet>div'); if (sh) sh.scrollTop = st;
-  const f = $('#fig'); if (f) Fig.play(f, cur().ex); tick();
+  const f = $('#fig'); if (f) Fig.play(f, S.flow && !view.min ? S.flow.steps[S.flow.i].id : cur().ex); tick();
 }
 
 /* ---------- actions ---------- */
@@ -836,6 +971,9 @@ const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
 function bump(k, dir) { const i = cur(), e = C.EX[i.ex]; if (k === 'w') { const [s, min] = C.STEP[e.type]; i.cur.w = Math.max(e.light ? 10 : min, Math.round((i.cur.w + dir * s) * 100) / 100); } else i.cur.r = Math.max(1, i.cur.r + dir * (C.unit(i.ex) === 'sec' ? 5 : 1)); }
 const ACT = {
   mode(v) { S.mode = v; }, pid(v) { S.pid[S.mode] = v; }, day(v) { S.next[program().id] = +v; }, cond(v) { S.cond = +v; }, cardio(v) { S.cardio = +v; }, logw() { const w = parseFloat($('#wt').value.replace(',', '.')); if (!(w >= 30 && w <= 250)) { view.wt = $('#wt').value; return fail('wt', '30~250 사이로 적어 주세요.', 'wt'); } view.err = view.wt = null; S.profile.weight = w; delete S.draft.weight; const l = S.bodylog[S.bodylog.length - 1], b = { date: now(), weight: w, bf: null, smm: null }; if (l && l.bf == null && dkey(l.date) === dkey(b.date)) S.bodylog[S.bodylog.length - 1] = b; else S.bodylog.push(b); toast('오늘 체중을 적었어요.'); }, minutes(v) { S.minutes = +v; }, pain(v) { S.pain = flip(S.pain, v); },
+  pre(v) { S.pre = +v; }, post(v) { S.post = +v; }, stretch() { startFlow('only', W.only(S.flex, now(), 1, S.pain)); }, cool() { startFlow('post', W.after(view.sum.h.items, S.post, S.pain)); },
+  fnext() { flowGo(1); return 1; }, fprev() { flowGo(-1); return 1; }, fend() { const f = S.flow, s = f.steps[f.i], sec = f.ready ? 0 : Math.round(s.sec - (f.hold || f.end - now()) / 1000); if (sec > 4) f.done[s.id] = (f.done[s.id] || 0) + Math.min(s.sec, sec); flowEnd(); return 1; },
+  fhold() { const f = S.flow; if (f.hold) { f.end = now() + f.hold; f.hold = 0; unlock(); } else f.hold = Math.max(1, f.end - now()); },
   tab(v) { tab = v; view.month = view.err = view.wt = null; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
   inc(v) { bump(v, 1); }, dec(v) { bump(v, -1); },
   warm() { const i = cur(); i.wd++; buzz(); afterSet(S.active.idx, true); return 1; }, skipwarm() { cur().wd = cur().warm.length; },
@@ -884,7 +1022,7 @@ const ACT = {
     const first = !S.profile; S.profile = p; S.draft = {}; S.bodylog.push({ date: now(), weight: p.weight, bf: p.bf ?? null, smm: p.smm ?? null }); if (first) tab = 'today'; else toast('저장했어요. 무게 추천에 바로 반영됩니다.');
   },
 };
-const KEEP = ['putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
+const KEEP = ['pre', 'post', 'fhold', 'putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'backup', 'all', 'pid', 'del2', 'savecustom', 'reset'];
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove();
   if (a === 'bg') { if (ev.target !== b) return; sheet = null; return draw(1); }
@@ -901,9 +1039,9 @@ document.addEventListener('focusin', ev => { if (ev.target.dataset?.in && ev.tar
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheet) { sheet = null; draw(1); } });
 
 S = fill(await Store.load(late => { if (!S.active) { S = fill(late); draw(); } })); setInterval(tick, 200);
-if (S.active) view.min = 1; draw(); if (view.moved && S.profile) { toast('헬스 루틴을 MMA 선수 몸매로 바꿨어요. 아래 루틴 고르기에서 되돌릴 수 있어요.'); save(); }
+if (S.flow) { if (S.flow.kind === 'pre' && S.active) { S.flow.hold = S.flow.hold || Math.max(1000, S.flow.end - now()); } else S.flow = null; } if (S.active) view.min = 1; draw(); if (view.moved && S.profile) { toast('헬스 루틴을 MMA 선수 몸매로 바꿨어요. 아래 루틴 고르기에서 되돌릴 수 있어요.'); save(); }
 if ('serviceWorker' in navigator && !Store.isNative && location.protocol === 'https:' && window.top === window && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/[?&]test\b/.test(location.search)) window.__t = { get S() { return S; }, tick, draw, jump(ms) { const t = S.active.rest || S.active.clock; t.end -= ms; tick(); } };
+if (/[?&]test\b/.test(location.search)) window.__t = { get S() { return S; }, tick, draw, jump(ms) { const t = S.flow && !view.min ? S.flow : S.active.rest || S.active.clock; t.end -= ms; tick(); } };
 })();
 </script>
 </body></html>
