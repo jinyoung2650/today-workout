@@ -178,7 +178,7 @@ const PROGRAMS = [
  D('밀기','가슴·어깨·삼두',[['bench',4,6,8,150],['dbsp',3,8,12,120],['incdb',3,8,12,120],['lateral',4,12,20,60],['pushdown',3,10,15,60],['ohtri',2,10,15,60]]),
  D('당기기','등·이두·승모',[['pullup',3,6,10,150],['row',3,8,10,120],['latpull',3,10,12,120],['reardelt',3,12,20,60],['shrug',3,10,15,75],['extrot',2,12,15,45],['inccurl',3,10,15,60]]),
  D('하체','허벅지·엉덩이',[['squat',4,5,8,180],['rdl',3,8,10,150],['legpress',3,10,12,120],['legcurl',3,10,15,90],['calf',3,10,15,60],['plank',2,40,60,60]])]},
-{ id:'mma_solo', mode:'mma', name:'MMA 체력 만들기', per:3, tag:'주 3회 · 도장 안 다닐 때', desc:'폭발력, 힘, 라운드 체력을 먼저 키우고 등·어깨·허벅지 근육도 함께 만듭니다.', days:[
+{ id:'mma_solo', mode:'mma', name:'MMA 체력 만들기', per:3, ease:1, tag:'주 3회 · 도장 안 다닐 때', desc:'폭발력, 힘, 라운드 체력을 먼저 키우고 등·어깨·허벅지 근육도 함께 만듭니다.', days:[
  D('파워 + 하체','태클과 킥의 힘',[['boxjump',4,3,5,120,1],['squat',3,4,6,180,1],['pullup',3,6,10,150,1],['rdl',3,6,8,150,1],['legcurl',3,10,15,75],['pallof',2,8,10,45],['extrot',2,12,15,45],['neckext',2,15,20,45,1]]),
  D('파워 + 상체','펀치와 클린치의 힘',[['medrot',4,4,5,90,1],['plyopush',3,4,5,90,1],['bench',3,4,6,180,1],['csrow',3,6,10,120,1],['dbsp',3,8,10,120],['lateral',3,12,20,60],['facepull',2,12,15,60],['hangknee',2,10,15,60],['neckflex',2,15,20,60,1]]),
  D('근력 + 라운드','3분 라운드 체력',[['medslam',3,5,6,90,1],['trapbar',3,3,5,180,1],['bulgarian',3,6,10,90,1],['farmer',3,30,40,75],['extrot',2,12,15,45],['shadow',3,180,180,60,1],['sprawl',6,20,20,40,1]])]},
@@ -269,10 +269,14 @@ function raise(ex, s, g) {
   return Math.max(s.w, Math.min(top, round(ex, forReps(e1rm(s.w, s.r, s.rir >= 4 ? 5 : s.rir), g.lo, g.rir))));
 }
 const MAXREP = 30; // light loads build muscle about as well up to ~30 reps, so a coarse dumbbell rack adds reps first
-/* Returns {w, r, why}. why: first | calib | up | reps | neck | hold | down | back | body | fixed */
+/* Returns {w, r, why}. why: first | calib | up | reps | neck | hold | down | back | body | fixed | held */
 function suggest(ex, p, hist, g, now) {
   const e = EX[ex], l = last(ex, hist); now = now || (hist.length ? hist[hist.length - 1].date : Date.now());
-  if (e.type === 'round') return { w: 0, r: g.lo, why: 'fixed' };
+  if (e.type === 'round') { // a round stopped early: next time starts from the average time held, plus a little
+    if (!l || l.sets.every(s => s.r >= Math.min(l.lo || g.lo, g.lo))) return { w: 0, r: g.lo, why: 'fixed' };
+    const add = g.lo >= 60 ? 15 : 5, r = clamp(Math.round((l.sets.reduce((a, s) => a + s.r, 0) / l.sets.length + add) / 5) * 5, add, g.lo);
+    return { w: 0, r, why: r < g.lo ? 'held' : 'fixed' };
+  }
   const reps = l ? l.sets.map(s => s.r) : [];
   const more = () => clamp(Math.min(...reps) + (e.type === 'time' || e.type === 'carry' ? 5 : 1), g.lo, g.hi);
   if (!loaded(ex)) return { w: 0, r: l ? more() : g.lo, why: l ? 'body' : 'first' };
@@ -328,6 +332,16 @@ function phase(done, per) {
   const week = Math.floor(done / per) % 6;
   return { week: week + 1, rir: week < 2 || week === 5 ? 3 : 2, deload: week === 5 };
 }
+/* Easing in (P.ease): week 1 = half the sets, week 2 = one set fewer, week 3 on = full. The steps are this app's own guess, not a tested dose.
+   s = {done, held, slip, again}. A week with a session under 60% of its sets is repeated: those sessions go into held, and done - held drives the week. */
+const EASE = 3;
+function advance(s, per, share) {
+  const n = { done: (s.done || 0) + 1, held: s.held || 0, slip: !!s.slip || share < .6, again: !!s.again }, d = n.done - n.held;
+  if (d % per === 0) { n.again = n.slip && d <= EASE * per; if (n.again) n.held += per; n.slip = false; }
+  return n;
+}
+/* Bike rounds: one more only after every round so far was held for the full three minutes. */
+const bikeRounds = hist => Math.min(3, 1 + Math.max(0, ...hist.flatMap(h => h.items).filter(i => i.ex === 'bikeint').map(i => i.sets.filter(s => s.r >= 180).length)));
 const unit = ex => ['time', 'carry', 'round'].includes(EX[ex].type) ? 'sec' : 'rep';
 function itemSec(i) {
   const e = EX[i.ex], work = unit(i.ex) === 'sec' ? i.hi : i.hi * 3.5;
@@ -347,7 +361,8 @@ function fit(from, to, i) {
   return unit(to) === 'sec' ? { ...i, lo: 30, hi: 45 } : { ...i, lo: 10, hi: 15 };
 }
 function build(pid, di, o = {}) {
-  const P = PROGRAMS.find(x => x.id === pid), day = P.days[di], ph = phase(o.done || 0, P.per); if (o.nodeload && ph.deload) { ph.deload = false; ph.rir = 2; }
+  const P = PROGRAMS.find(x => x.id === pid), day = P.days[di], ph = phase(o.done || 0, P.per), wk = Math.floor((o.done || 0) / P.per); if (o.nodeload && ph.deload) { ph.deload = false; ph.rir = 2; }
+  ph.ease = P.ease && o.ease && wk < EASE ? wk + 1 : 0;
   const cond = o.cond ?? 1, no = o.noEquip || [], pain = o.pain || [];
   const bad = ex => no.includes(EX[ex].need) || (EX[ex].risk || []).some(r => pain.includes(r));
   let src = (o.custom || day.items).map(a => ({ ex: a[0], sets: a[1], lo: a[2], hi: a[3], rest: a[4], key: !!a[5] }));
@@ -356,7 +371,9 @@ function build(pid, di, o = {}) {
     if (bad(i.ex)) { const a = swap(i.ex, bad, used); if (!a) continue; used.add(a); i = { ...fit(i.ex, a, i), ex: a, from: i.ex }; }
     const strength = !['power', 'cond', 'neck'].includes(EX[i.ex].grp);
     i.rir = ph.rir + (cond === 0 ? 1 : 0);
-    if (ph.deload) i.sets = Math.ceil(i.sets / 2); else if (cond === 0 && i.sets > 2 && (strength || EX[i.ex].grp === 'cond')) i.sets--;
+    const less = () => { if (i.sets > 2 && (strength || EX[i.ex].grp === 'cond')) i.sets--; };
+    if (ph.deload || ph.ease === 1) i.sets = Math.ceil(i.sets / 2); else { if (ph.ease === 2) less(); if (cond === 0) less(); }
+    if (ph.ease === 1 && EX[i.ex].type === 'round' && i.lo > 120) i.lo = i.hi = 120;
     items.push(i);
   }
   if (!items.length) items.push({ ex: 'walk', sets: 1, lo: 1200, hi: 1200, rest: 0, rir: 3 });
@@ -367,6 +384,10 @@ function build(pid, di, o = {}) {
   }
   for (let n = items.length - 1; duration(items) > lim + 5 && n >= 0; n--) while (items[n].sets > 2 && duration(items) > lim + 5) items[n].sets--;
   if (o.cardio && !items.some(i => EX[i.ex].grp === 'cond')) items.push({ ex: 'walk', sets: 1, lo: 1200, hi: 1200, rest: 0, rir: 3, cardio: 1 });
+  // Added after the time limit, like the walk, so it never pushes a strength exercise out. A 30- or 45-minute day goes without it.
+  if (P.ease && di === 1 && wk >= EASE && o.hist && lim >= 60 && !items.some(i => i.ex === 'bikeint')) {
+    const n = bikeRounds(o.hist); items.push({ ex: 'bikeint', sets: ph.deload ? Math.max(1, n >> 1) : cond === 0 && n > 1 ? n - 1 : n, lo: 180, hi: 180, rest: 120, rir: ph.rir, cardio: 1 });
+  }
   return { pid, di, title: day.name, note: day.note, phase: ph, items };
 }
 function volume(hist, now) {
@@ -412,7 +433,7 @@ const STAND = { max: 45, tries: 3 };
 const stand = ([l, r]) => { const f = a => Math.min(STAND.max, Math.round(Math.max(0, ...a) * 10) / 10); return { l: f(l), r: f(r) }; };
 /* 1 = left, 2 = right, 0 = cannot tell. The weaker side often flips between days, so it takes three tests in a row. */
 function shortSide(log) { const a = (log || []).slice(-3); return a.length < 3 ? 0 : a.every(x => x.l < x.r) ? 1 : a.every(x => x.r < x.l) ? 2 : 0; }
-const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, nextReps, warmup, phase, unit, duration, swap, fit, build, volume, habits, digits, imbalance, STAND, stand, shortSide, num, clamp, STEP };
+const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, nextReps, warmup, phase, advance, unit, duration, swap, fit, build, volume, habits, digits, imbalance, STAND, stand, shortSide, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Warm-up moves and held stretches: data and what to do on a given day. No DOM access. */
@@ -716,7 +737,7 @@ window.Store = { load, save, parse, native, isNative: !!nat };
 'use strict';
 const C = Core, W = Flow, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ v: 3, profile: null, mode: 'mma', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], bal: [], flow: null });
+const fresh = () => ({ v: 3, profile: null, mode: 'mma', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, held: {}, slip: {}, again: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, ease: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], bal: [], flow: null });
 const fill = s => {
   const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } };
   if ((s.v || 1) < 2 && n.pid.gym === 'gym_full') n.pid.gym = 'gym_fighter'; // v2: the goal became a fighter's physique
@@ -730,14 +751,14 @@ const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + '
 const kg = w => (Math.round(w * 100) / 100) + 'kg';
 const say = s => s >= 60 ? Math.floor(s / 60) + '분' + (s % 60 ? ' ' + s % 60 + '초' : '') : s + '초';
 const wtext = (ex, w) => !C.loaded(ex) ? '' : (C.EX[ex].type === 'db' || C.EX[ex].type === 'carry') && !C.EX[ex].one ? '한 손 ' + kg(w) : kg(w);
-const reps = i => C.unit(i.ex) === 'sec' ? (i.lo === i.hi ? say(i.lo) : i.lo + '~' + i.hi + '초') : (i.lo === i.hi ? i.lo : i.lo + '~' + i.hi) + '회';
+const reps = i => C.EX[i.ex].type === 'round' ? say((i.plan || sugg(i)).r) : C.unit(i.ex) === 'sec' ? (i.lo === i.hi ? say(i.lo) : i.lo + '~' + i.hi + '초') : (i.lo === i.hi ? i.lo : i.lo + '~' + i.hi) + '회';
 const dkey = d => { d = new Date(d); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
 const program = () => C.PROGRAMS.find(p => p.id === S.pid[S.mode]);
 const day = () => (S.next[program().id] || 0) % program().days.length;
-const plan = (pid = program().id, di = day()) => C.build(pid, di, { minutes: S.minutes, cond: S.cond, pain: S.pain, noEquip: S.set.noEquip, done: S.done[pid] || 0, nodeload: !S.set.deload, cardio: S.mode === 'gym' && S.cardio, custom: S.custom[pid + ':' + di] });
+const plan = (pid = program().id, di = day()) => C.build(pid, di, { minutes: S.minutes, cond: S.cond, pain: S.pain, noEquip: S.set.noEquip, done: (S.done[pid] || 0) - (S.held[pid] || 0), ease: S.set.ease, hist: S.hist, nodeload: !S.set.deload, cardio: S.mode === 'gym' && S.cardio, custom: S.custom[pid + ':' + di] });
 const unsaved = () => window.claude ? 0 : S.hist.filter(h => h.date > (S.backup || 0)).length;
 const sugg = i => C.suggest(i.ex, S.profile, S.hist, i, now());
-const WHY = { first: '몸 수치로 잡은 첫 무게예요. 첫 세트 뒤 바로 맞춰 드려요.', calib: '다른 기록에서 계산한 무게예요.', up: '지난번에 여유가 있어서 무게를 올렸어요.', hold: '지난번과 같은 무게로 한 번 더 해 봐요.', reps: '한 칸 위 무게는 아직 무거워서 횟수를 먼저 늘려요. 20회가 넘으면 1회 남을 때까지 해요.', neck: '목은 원판 한 칸이 커서 횟수를 먼저 늘려요. 힘이 남을 때 멈추세요.', down: '지난번이 버거워서 조금 낮췄어요.', back: '오래 쉬었으니 10% 낮춰 다시 시작해요.', body: '지난번보다 한 번 더 해 봐요.', fixed: '시간에 맞춰 진행해요.' };
+const WHY = { first: '몸 수치로 잡은 첫 무게예요. 첫 세트 뒤 바로 맞춰 드려요.', calib: '다른 기록에서 계산한 무게예요.', up: '지난번에 여유가 있어서 무게를 올렸어요.', hold: '지난번과 같은 무게로 한 번 더 해 봐요.', reps: '한 칸 위 무게는 아직 무거워서 횟수를 먼저 늘려요. 20회가 넘으면 1회 남을 때까지 해요.', neck: '목은 원판 한 칸이 커서 횟수를 먼저 늘려요. 힘이 남을 때 멈추세요.', down: '지난번이 버거워서 조금 낮췄어요.', back: '오래 쉬었으니 10% 낮춰 다시 시작해요.', body: '지난번보다 한 번 더 해 봐요.', fixed: '시간에 맞춰 진행해요. 못 버티면 거기서 멈추세요. 다음번에 그 시간부터 늘려요.', held: '지난번에 버틴 시간에서 조금만 늘렸어요.' };
 const whyText = (i, p) => p.why === 'first' && !C.loaded(i.ex) ? '처음 하는 운동이에요. 자세부터 익혀요.' : p.why === 'first' && ['neck', 'ball'].includes(C.EX[i.ex].type) ? '아주 가볍게 시작해요.' : WHY[p.why];
 
 /* ---------- sound, voice, screen ---------- */
@@ -759,10 +780,10 @@ const seg = (name, list, cur) => `<div class="seg" role="group">${list.map(([v, 
 const li = (i, extra = '') => { const p = sugg(i); return `<li class="ex">${Fig.svg(i.ex, Fig.FIGS[i.ex].p.length > 2 ? 1 : .9)}<div class="x" style="flex:1"><b>${EXN(i.ex)}</b><small>${i.sets}${C.EX[i.ex].type === 'round' ? '라운드' : '세트'} · ${reps(i)}${i.rest ? ' · 휴식 ' + say(i.rest) : ''}${i.from ? '<br>' + EXN(i.from) + ' 대신' : ''}</small></div><div class="w">${C.loaded(i.ex) ? kg(p.w) : ''}${extra}</div></li>`; };
 function today() {
   const P = program(), b = plan(), l = S.hist[S.hist.length - 1], hrs = l ? (now() - l.date) / 36e5 : 99, A = S.active;
-  const ph = b.phase, info = ph.deload ? '이번 주는 회복 주간이에요. 무게는 그대로, 세트는 절반만 해요.' : ph.week <= 2 ? `${ph.week}주차 · 3회쯤 더 할 수 있을 때 세트를 끝내요.` : `${ph.week}주차 · 2회쯤 더 할 수 있을 때 세트를 끝내요.`;
+  const ph = b.phase, info = ph.deload ? '이번 주는 회복 주간이에요. 무게는 그대로, 세트는 절반만 해요.' : `${ph.week}주차 · ${ph.ease && S.again[P.id] ? '지난주에 절반쯤 못 한 날이 있어서 같은 양을 한 주 더 해요. ' : ['', '몸이 적응하게 원래 양의 절반만 해요. ', '지난주보다 늘렸고, 다음 주부터 원래 양이에요. ', '이번 주부터 원래 양이에요. '][ph.ease]}${ph.week <= 2 ? 3 : 2}회쯤 더 할 수 있을 때 세트를 끝내요.`;
   return `<main><header class="hero">${seg('mode', [['gym', '헬스'], ['mma', 'MMA']], S.mode)}
   ${A ? `<h1>${esc(A.title)}</h1><p class="s" style="margin-top:8px">하던 운동이 남아 있어요. ${A.items.reduce((n, i) => n + i.sets.length, 0)}세트 완료</p><button class="go" data-a="resume">이어서 하기</button><button data-a="${view.wipe ? 'wipe' : 'askwipe'}" class="ghost">${view.wipe ? '한 번 더 누르면 지워요' : '지우고 처음부터'}</button>`
-    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? ' (걷기 20분 포함)' : ''}</p>${S.pre || S.post ? `<p style="margin-top:2px;font-weight:600">${[S.pre && '앞에 준비운동 ' + mins(W.before(b.items, S.pain)), S.post && '끝나고 스트레칭 ' + mins(W.after(b.items, S.post, S.pain))].filter(Boolean).join(' · ')}</p>` : ''}<p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
+    : `<h1>${b.title}</h1><p style="margin-top:6px;font-weight:600">${b.note} · 약 ${C.duration(b.items)}분${b.items.some(i => i.cardio) ? (S.mode === 'gym' ? ' (걷기 20분 포함)' : ' (자전거 인터벌 포함)') : ''}</p>${S.pre || S.post ? `<p style="margin-top:2px;font-weight:600">${[S.pre && '앞에 준비운동 ' + mins(W.before(b.items, S.pain)), S.post && '끝나고 스트레칭 ' + mins(W.after(b.items, S.post, S.pain))].filter(Boolean).join(' · ')}</p>` : ''}<p class="s" style="margin-top:4px">${info}</p><button class="go" data-a="start">운동 시작</button>`}</header>
   ${hrs < 20 && !A ? `<p class="warn">마지막 운동이 ${Math.max(1, Math.round(hrs))}시간 전이에요. 근육통이 있으면 하루 쉬는 편이 좋아요.</p>` : ''}
   ${unsaved() >= 6 && !A ? `<p class="warn">운동 ${unsaved()}번이 이 아이폰에만 있어요. 폰을 바꾸거나 브라우저 기록을 지우면 사라져요. <button class="plain" data-a="backup">지금 백업하기</button></p>` : ''}
   <h2>오늘 상태</h2>${seg('cond', [[0, '피곤해요'], [1, '보통이에요']], S.cond)}
@@ -827,7 +848,7 @@ function workout() {
   return `${head}<main><div class="fig" id="fig"></div>
   <div class="name"><h1>${e.name}</h1><button data-a="swap">바꾸기</button></div>
   <p class="why">${wm ? '웜업부터 해요. 근육을 깨우는 가벼운 세트예요.' : whyText(i, i.plan)}</p>${setsView(i)}
-  ${full ? `<p class="warn">목표 세트를 모두 끝냈어요.</p>` : wm ? `<div class="big">${kg(wm.w)} × ${wm.r}회</div>` : loadStep + (e.type === 'round' ? `<div class="big">${say(i.lo)}</div>` : stepper('r', i.cur.r, sec ? '초' : '회', sec ? '시간' : '횟수'))}
+  ${full ? `<p class="warn">목표 세트를 모두 끝냈어요.</p>` : wm ? `<div class="big">${kg(wm.w)} × ${wm.r}회</div>` : loadStep + (e.type === 'round' ? `<div class="big">${say(i.cur.r)}</div>` : stepper('r', i.cur.r, sec ? '초' : '회', sec ? '시간' : '횟수'))}
   ${plateView(i)}
   <p class="s">${[e.uni ? '한쪽씩 양쪽 모두' : '', wtext(i.ex, 1).startsWith('한 손') ? '무게는 한 손 기준' : '', '목표 ' + reps(i), i.rest ? '휴식 ' + say(i.rest) : ''].filter(Boolean).join(' · ')}</p>
   ${l ? `<p class="s">지난번(${new Date(l.date).getMonth() + 1}/${new Date(l.date).getDate()}) ${l.sets.map(s => (s.w ? kg(s.w) + '×' : '') + s.r).join(', ')}</p>` : ''}
@@ -847,7 +868,7 @@ function restView() {
   return `<div class="rest"><p style="text-align:center;font-weight:700">${r.warm ? '웜업 완료' : `${EXN(i.ex)} ${count(i)} 완료`} · 휴식</p>${r.warm ? '' : checks(i)}${ring()}
   <div class="row" style="justify-content:center"><button data-a="rest-15">−15초</button><button data-a="rest15">+15초</button><button data-a="undo">방금 세트 취소</button></div>
   ${ask ? `<p style="margin-top:18px;font-weight:700">몇 회 더 할 수 있었나요?</p><div class="rir" role="group" aria-label="더 할 수 있었던 횟수">${[0, 1, 2, 3, 4].map(v => `<button data-a="rir" data-v="${v}" aria-pressed="${s.asked && s.rir === v}">${v}${v === 4 ? '+' : ''}</button>`).join('')}</div><p class="ends">${r.msg || '<small>더는 못 함</small><small>많이 남음</small>'}</p>` : ''}
-  <div class="next row">${Fig.svg(n.ex, .9)}<div style="flex:1"><small>${n === i ? '다음 세트' : '다음 운동'}</small><br><b>${e.name}</b><br>${w ? '웜업 ' + kg(w.w) + ' × ' + w.r + '회' : [view.roll && n === i ? wtext(n.ex, n.cur.w).replace(kg(n.cur.w), roll(...view.roll) + 'kg') : wtext(n.ex, n.cur.w), e.type === 'round' ? say(n.lo) : C.unit(n.ex) === 'sec' ? say(n.cur.r) : n.cur.r + '회'].filter(Boolean).join(' × ')}</div></div>
+  <div class="next row">${Fig.svg(n.ex, .9)}<div style="flex:1"><small>${n === i ? '다음 세트' : '다음 운동'}</small><br><b>${e.name}</b><br>${w ? '웜업 ' + kg(w.w) + ' × ' + w.r + '회' : [view.roll && n === i ? wtext(n.ex, n.cur.w).replace(kg(n.cur.w), roll(...view.roll) + 'kg') : wtext(n.ex, n.cur.w), C.unit(n.ex) === 'sec' ? say(n.cur.r) : n.cur.r + '회'].filter(Boolean).join(' × ')}</div></div>
   <button class="go" data-a="skip">바로 시작</button></div>`;
 }
 function clockView() {
@@ -873,7 +894,7 @@ function endRest(auto) {
   const i = cur(); if (C.EX[i.ex].type === 'round' && i.sets.length) return startClock(0);
   if (auto) speak('시작하세요'); save(); draw();
 }
-function startClock(ready) { const i = cur(), len = C.EX[i.ex].type === 'round' ? i.lo : i.cur.r; S.active.clock = { ready, len, end: now() + (ready || len) * 1000, total: ready || len, said: 0 }; if (!ready) bell(); save(); draw(); }
+function startClock(ready) { const i = cur(), len = i.cur.r; S.active.clock = { ready, len, end: now() + (ready || len) * 1000, total: ready || len, said: 0 }; if (!ready) bell(); save(); draw(); }
 function tick() {
   if (view.bal) return balTick();
   if (S.flow && !view.min) return flowTick();
@@ -891,7 +912,10 @@ function finish() {
   if (!items.length) { save(); toast('기록한 세트가 없어 저장하지 않았어요.'); return draw(); }
   const pr = items.filter(i => { const l = Math.max(0, ...S.hist.flatMap(h => h.items).filter(x => x.ex === i.ex).map(C.best)), b = C.best(i); return l && b > l * 1.001; }).map(i => i.ex);
   const h = { date: A.start, pid: A.pid, di: A.di, title: A.title, mode: A.mode, min: Math.max(1, Math.round((Math.max(...A.items.flatMap(i => i.sets.map(s => s.t))) - A.start) / 60000)), deload: A.deload, items, skip: A.items.filter(i => !i.sets.length && !i.cardio && !items.some(x => x.ex === i.ex)).map(i => i.ex) };
-  S.hist.push(h); S.done[A.pid] = (S.done[A.pid] || 0) + 1; S.next[A.pid] = (A.di + 1) % C.PROGRAMS.find(p => p.id === A.pid).days.length;
+  S.hist.push(h); const P = C.PROGRAMS.find(p => p.id === A.pid), main = A.items.filter(i => !i.cardio), sum = f => main.reduce((a, i) => a + f(i), 0);
+  const q = C.advance({ done: S.done[P.id], held: S.held[P.id], slip: S.slip[P.id], again: S.again[P.id] }, P.per, P.ease && S.set.ease ? sum(i => Math.min(i.sets.length, i.n)) / Math.max(1, sum(i => i.n)) : 1);
+  for (const k in q) S[k][P.id] = q[k];
+  S.next[P.id] = (A.di + 1) % P.days.length;
   view.sum = { h, pr }; speak('수고하셨습니다'); save(); draw();
 }
 const volOf = h => h.items.reduce((a, i) => a + i.sets.reduce((b, s) => b + (C.unit(i.ex) === 'rep' ? s.w * s.r * (C.EX[i.ex].type === 'db' && !C.EX[i.ex].one ? 2 : 1) : 0), 0), 0);
@@ -1027,7 +1051,7 @@ function me() {
   ${im.map(x => `<p class="warn"><b>${x.part} 근육량이 ${x.weak}이 ${x.pct}% 적어요.</b> ${x.again === true ? '지난번 측정에서도 같은 쪽이 적었어요.' : x.again === false ? '지난번에는 반대쪽이 적었으니 아직 약한 쪽을 정하지 마세요.' : '한 번 잰 값이니 다음 측정에서도 같은 쪽인지 보세요.'} 10%는 이 앱이 알리는 기준일 뿐, 넘으면 다친다고 확인된 선은 아니에요. 한쪽씩 하는 운동은 ${x.again === false ? '양쪽을 같은 횟수로 하세요' : `${x.weak}부터 하고 반대쪽도 그 횟수에 맞추세요`}.</p>`).join('')}
   ${balanceView()}
   <h2>몸 수치</h2>${form('새 수치 저장')}
-  <h2>안내</h2>${[['sound', '신호음'], ['voice', '음성 안내'], ['deload', '6주마다 가벼운 주']].map(([k, t]) => `<div class="row" style="margin-bottom:8px"><b style="flex:1">${t}</b><button class="chip" data-a="toggle" data-v="${k}" aria-pressed="${S.set[k]}">${S.set[k] ? '켜짐' : '꺼짐'}</button></div>`).join('')}<p class="s">소리가 안 나면 아이폰 옆면의 무음 스위치와 음량을 먼저 보세요.</p>
+  <h2>안내</h2>${[['sound', '신호음'], ['voice', '음성 안내'], ['deload', '6주마다 가벼운 주'], ['ease', '첫 3주 천천히 늘리기']].map(([k, t]) => `<div class="row" style="margin-bottom:8px"><b style="flex:1">${t}</b><button class="chip" data-a="toggle" data-v="${k}" aria-pressed="${S.set[k]}">${S.set[k] ? '켜짐' : '꺼짐'}</button></div>`).join('')}<p class="s">천천히 늘리기는 MMA 체력 만들기에만 적용돼요. 세트를 절반쯤 못 한 날이 있으면 그 주를 한 번 더 해요.</p><p class="s">소리가 안 나면 아이폰 옆면의 무음 스위치와 음량을 먼저 보세요.</p>
   <h2>우리 헬스장에 없는 기구</h2><p class="s" style="margin-bottom:8px">누르면 그 기구가 필요한 운동을 다른 운동으로 바꿔요.</p><div class="wrap">${Object.entries(C.EQUIP).map(([k, t]) => `<button class="chip" data-a="equip" data-v="${k}" aria-pressed="${S.set.noEquip.includes(k)}">${t}</button>`).join('')}</div>
   <h2>백업</h2><p class="s">기록은 ${Store.isNative ? '이 아이폰에만' : '이 앱에만'} 저장돼요. 앱을 지우기 전에 백업해 두세요.</p><button data-a="backup" style="margin-top:8px">백업하고 불러오기</button>
   <h2>무게는 이렇게 정해요</h2><p class="s">첫 무게는 골격근량, 경력, 쉰 기간으로 어림잡고 안전하게 10% 낮춰요. 이 어림값은 검증된 공식이 아니라 출발점이에요. 그다음부터는 실제로 든 무게와 "몇 회 더 할 수 있었나요" 답으로 정합니다. 기계는 헬스장마다 무게 표시가 달라서 처음에 차이가 클 수 있어요.</p><button data-a="proof" style="margin-top:10px">왜 이렇게 짰나요 · 논문 근거</button></main>${nav()}`;
@@ -1048,6 +1072,7 @@ const PROOF = [
     ['단백질은 하루 체중 1kg당 1.6g이면 대체로 충분', '살을 빼지 않는 건강한 어른의 평균이고, 사람에 따라 1.0~2.2g으로 폭이 넓어요. 앱은 살을 빼는 동안을 생각해 2g으로 잡아요.', [['Morton 2018', 28698222, 1], ['Helms 2014', 24092765]]],
     ['일주일에 체중 0.7%쯤 빼기', '운동선수 24명 연구에서 천천히 뺀 쪽만 근육이 늘었어요. 하루 500kcal 넘게 덜 먹으면 근육이 잘 안 늘어요.', [['Garthe 2011', 21558571], ['Murphy 2022', 34623696]]],
     ['근력 운동과 유산소를 함께 하기', '근육과 힘은 거의 줄지 않았어요. 점프 같은 폭발력은 조금 덜 늘었어요. 그래서 폭발 운동을 먼저 하고 숨차는 운동은 마지막에 해요.', [['Schumann 2022', 34757594, 1]]],
+    ['숨차는 운동은 세게, 일주일에 합쳐 15~30분', '연구 69편, 2,387명을 모으면 세게 하는 시간만 주 15분일 때 가장 큰 효과의 80%가 나왔고, 29분쯤에서 거의 다 나왔어요. 운동을 안 하던 사람이 많았고 격투기 선수 연구는 아니에요. 그래서 셋째 날 라운드에 더해, 4주차부터 둘째 날 끝에 자전거를 넣어요. 다 늘리면 일주일에 20분쯤이에요.', [['Mattioni Maturana 2026', 42730846, 1]]],
   ]],
   ['근거가 약하거나 엇갈리는 것', [
     ['펀치 힘은 하체 힘과 빠르게 미는 힘에서 온다', '힘과 폭발력이 좋은 선수가 펀치도 센 경향이 있었어요. 함께 나타난다는 뜻이고, 그 운동을 하면 펀치가 세진다고 직접 시험한 연구는 거의 없어요.', [['Beattie 2022', 35836314, 1]]],
@@ -1076,6 +1101,8 @@ const PROOF = [
   ]],
   ['어림값인 것', [
     ['첫 무게 계산, 웜업 세트의 비율', '안전하게 시작하려고 정한 값이에요. 두세 번 하면 실제 기록으로 바뀌어요.', []],
+    ['첫 3주 동안 양 늘리기', '첫 주는 절반, 둘째 주는 한 세트쯤 적게, 셋째 주부터 원래 양이에요. 첫날부터 무리하지 않게 앱이 정한 순서이고, 이대로 시험한 연구는 없어요.', []],
+    ['자전거 3분 세게, 2분 쉬기를 1번에서 3번까지', '일주일에 필요한 시간에 맞춰 앱이 고른 값이에요. 3분을 다 버틴 다음에만 한 번씩 늘려요.', []],
     ['피곤한 날 한 세트 줄이기', '이 방법을 그대로 시험한 연구는 못 찾았어요.', []],
     ['이 루틴 전체의 조합', '규칙마다 근거가 있어도 이 조합을 통째로 시험한 연구는 없어요. 4주쯤 뒤에 기록을 보고 고치는 편이 맞아요.', []],
   ]],
@@ -1134,7 +1161,7 @@ const ACT = {
   check(v) {
     const i = cur(); v = +v;
     if (v < i.sets.length) { view.back = [i, v, i.sets.splice(v, 1)[0]]; toast(`${v + 1}${word(i)} 체크를 풀었어요.`, 'putback', '되돌리기'); return; }
-    i.wd = i.warm.length; complete(C.EX[i.ex].type === 'round' ? i.lo : i.cur.r); return 1;
+    i.wd = i.warm.length; complete(i.cur.r); return 1;
   }, clock() { unlock(); startClock(5); return 1; },
   putback() { const [i, k, set] = view.back || []; view.back = null; if (set && S.active?.items.includes(i)) i.sets.splice(k, 0, set); },
   clockend() { const c = S.active.clock, r = c.ready ? 0 : Math.round(c.len - (c.end - now()) / 1000); S.active.clock = null; if (r > 0) { complete(r); return 1; } },
@@ -1151,7 +1178,7 @@ const ACT = {
     const A = S.active, sh = sheet;
     if (sh.k === 'swap' && sh.live) {
       const o = cur(), n = C.fit(o.ex, v, { ex: v, sets: o.n - o.sets.length || o.n, lo: o.lo, hi: o.hi, rest: o.rest, rir: o.rir, key: o.key });
-      if (sh.keep) { const key = A.pid + ':' + A.di, base = S.custom[key] || C.PROGRAMS.find(p => p.id === A.pid).days[A.di].items; S.custom[key] = base.map(b => b[0] === o.ex || b[0] === o.from ? [v, C.EX[v].dose ? n.sets : b[1], n.lo, n.hi, n.rest, b[5] || 0] : b); }
+      if (sh.keep) { const key = A.pid + ':' + A.di, base = S.custom[key] || C.PROGRAMS.find(p => p.id === A.pid).days[A.di].items; S.custom[key] = base.map(b => { if (b[0] !== o.ex && b[0] !== o.from) return b; const f = C.fit(b[0], v, { sets: b[1], lo: b[2], hi: b[3], rest: b[4] }); return [v, C.EX[v].dose ? f.sets : b[1], f.lo, f.hi, f.rest, b[5] || 0]; }); } // from the full routine, not from a reduced week
       if (o.sets.length) { o.n = o.sets.length; A.items.splice(A.idx + 1, 0, prep({ ...n, ex: v })); A.idx++; } else A.items[A.idx] = prep({ ...n, ex: v });
       sheet = null; return;
     }
