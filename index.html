@@ -80,7 +80,7 @@ svg .near{stroke:var(--fig);stroke-width:10}svg .far{stroke:var(--figfar);stroke
 svg .body{fill:var(--fig);stroke:var(--fig);stroke-width:9;stroke-linejoin:round}svg .foot{stroke-width:7}svg .neck{stroke-width:8}
 svg .near.on,svg .trunk.on{stroke:var(--acc)}svg .far.on{stroke:color-mix(in srgb,var(--acc) 55%,var(--card))}svg .body.on{fill:var(--acc);stroke:var(--acc)}svg .spot{fill:var(--acc)}
 svg .head{fill:var(--fig)}svg .nose{stroke:var(--fig);stroke-width:4}
-svg .cable{stroke:var(--iron);stroke-width:2}svg .pulley,svg .hub{fill:var(--iron)}svg .iron{stroke:var(--iron);stroke-width:4}svg .iron2{stroke:var(--iron);stroke-width:6}
+svg .cable{stroke:var(--iron);stroke-width:2}svg .band{fill:none;stroke:var(--plate);stroke-width:4;stroke-linecap:round}svg .pulley,svg .hub{fill:var(--iron)}svg .iron{stroke:var(--iron);stroke-width:4}svg .iron2{stroke:var(--iron);stroke-width:6}
 svg .plate{fill:color-mix(in srgb,var(--plate) 88%,transparent);stroke:var(--iron);stroke-width:2}svg .plateedge{stroke:var(--plate);stroke-width:8}svg .ball{fill:var(--plate);stroke:var(--iron);stroke-width:2}svg .pad{fill:var(--prop);stroke:var(--iron);stroke-width:2}
 
 
@@ -148,7 +148,8 @@ neckside: X('목 옆으로 굽히기','neck','neck',0,['목'],[],['옆으로 누
 boxjump: X('박스 점프','body','power',0,['둔근','대퇴사두'],['종아리'],['팔을 뒤로 보내며 살짝 앉습니다.','한 번에 힘껏 뛰어 박스 위에 부드럽게 착지합니다.','내려올 때는 한 발씩 걸어서 내려옵니다.'],'지치면 높이가 아니라 횟수를 줄이세요.',{need:'box',risk:['knee','back'],alt:['jumpsquat','medslam']}),
 jumpsquat: X('점프 스쿼트','body','power',0,['둔근','대퇴사두'],['종아리'],['맨몸으로 반쯤 앉습니다.','팔을 휘둘러 최대한 높이 뜁니다.','무릎을 굽혀 조용히 착지하고 자세를 다시 잡습니다.'],'매 회 전력으로, 숨이 차면 더 쉬세요.',{risk:['knee','back'],alt:['medslam','plyopush']}),
 medslam: X('메디신볼 슬램','ball','power',0,['복근','등'],['둔근'],['공을 머리 위로 끝까지 듭니다.','몸 전체를 접으며 바닥에 힘껏 내리꽂습니다.','공을 잡아 자세를 다시 잡고 반복합니다.'],'허리를 말아 줍지 말고 앉아서 잡으세요.',{need:'medball',risk:['shoulder','back'],alt:['plyopush','pushup']}),
-medrot: X('메디신볼 회전 던지기','ball','power',0,['복근'],['둔근','어깨 앞'],['벽에 옆으로 서서 공을 뒷골반 쪽에 둡니다.','뒷발을 돌리며 골반부터 먼저 회전합니다.','벽에 힘껏 던지고 받습니다. 양쪽 모두 합니다.'],'팔로만 던지지 말고 펀치처럼 골반으로 치세요.',{uni:1,need:'medball',risk:['back','shoulder'],alt:['plyopush','pallof']}),
+medrot: X('메디신볼 회전 던지기','ball','power',0,['복근'],['둔근','어깨 앞'],['벽에 옆으로 서서 공을 뒷골반 쪽에 둡니다.','뒷발을 돌리며 골반부터 먼저 회전합니다.','벽에 힘껏 던지고 받습니다. 양쪽 모두 합니다.'],'팔로만 던지지 말고 펀치처럼 골반으로 치세요.',{uni:1,need:'medball',risk:['back','shoulder'],alt:['bandhook','plyopush','pallof']}),
+bandhook: X('밴드 훅','body','power',0,['복근'],['둔근','어깨 앞','가슴'],['밴드를 기둥 어깨 높이에 단단히 묶고, 기둥을 등지고 한 발 앞에 섭니다. 치는 쪽 발은 뒤에 두고 그쪽 손으로 밴드를 잡습니다.','팔꿈치를 직각으로 굽혀 어깨 높이로 들고, 뒷발과 골반부터 돌립니다.','주먹이 얼굴 앞에 오면 멈추고 천천히 돌아옵니다. 양쪽 모두 합니다.'],'팔만 휘두르지 말고 골반으로 치세요. 시작 전에 밴드가 찢어졌거나 매듭이 풀리지 않는지 보세요.',{uni:1,need:'band',risk:['back','shoulder'],alt:['plyopush','pallof'],dose:{sets:3,lo:8,hi:8}}),
 plyopush: X('폭발 푸시업','body','power',0,['가슴','삼두'],['복근'],['푸시업 자세에서 천천히 내려갑니다.','손이 바닥에서 뜰 만큼 힘껏 밉니다.','팔꿈치를 굽혀 부드럽게 받습니다.'],'어려우면 벤치에 손을 짚고 하세요.',{risk:['shoulder'],alt:['pushup','jumpsquat']}),
 farmer: X('파머스 워크','carry','carry',.7,['승모','전완'],['복근'],['무거운 덤벨을 양손에 듭니다.','가슴을 펴고 짧은 걸음으로 걷습니다.','시간이 끝날 때까지 놓치지 않습니다.'],'몸이 한쪽으로 기울면 무게를 낮추세요.',{risk:['back'],alt:['plank']}),
 shadow: X('섀도복싱 라운드','round','cond',0,['심폐'],['어깨 앞','복근'],['가드를 올리고 가볍게 스텝을 밟습니다.','잽·크로스·훅에 킥과 레벨 체인지를 섞습니다.','마지막 30초는 속도를 최대로 올립니다.'],'손이 내려가면 속도를 늦추고 가드부터 잡으세요.',{alt:['bikeint']}),
@@ -156,7 +157,7 @@ sprawl: X('스프롤 인터벌','round','cond',0,['심폐'],['가슴','대퇴사
 bikeint: X('자전거 인터벌','round','cond',0,['심폐'],['대퇴사두'],['안장을 골반 높이에 맞춥니다.','운동 구간은 말하기 어려울 만큼 강하게 밟습니다.','쉬는 구간은 가볍게 계속 돌립니다.'],'첫 회부터 전력으로 하면 뒤가 무너집니다.',{alt:['shadow']}),
 walk: X('경사 걷기','time','cond',0,['심폐'],['종아리'],['트레드밀을 시속 5~5.5km로 맞추고 경사를 조금씩 올립니다.','숨은 차도 말은 할 수 있을 만큼 걷습니다. 말하기 힘들면 경사를 낮춥니다.','손잡이를 놓고 걷습니다.'],'손잡이에 매달리면 효과가 크게 줄어듭니다.',{alt:['bikeint']}),
 };
-const EQUIP = { rack:'바벨·랙', cable:'케이블', trapbar:'트랩바', legpress:'레그프레스', legmachine:'레그컬·레그 익스텐션', chestpress:'체스트 프레스 머신', csrow:'가슴 받침 로우 머신', pecdeck:'펙덱', pullbar:'풀업 바', backext:'백 익스텐션 벤치', box:'점프 박스', medball:'메디신볼' };
+const EQUIP = { rack:'바벨·랙', cable:'케이블', trapbar:'트랩바', legpress:'레그프레스', legmachine:'레그컬·레그 익스텐션', chestpress:'체스트 프레스 머신', csrow:'가슴 받침 로우 머신', pecdeck:'펙덱', pullbar:'풀업 바', backext:'백 익스텐션 벤치', box:'점프 박스', medball:'메디신볼', band:'고무 밴드' };
 const PAIN = { shoulder:'어깨', back:'허리', knee:'무릎', neck:'목' };
 // item = [exercise, sets, low, high, rest seconds, keep-when-short]; time/round items use seconds in low/high
 const D = (name, note, items) => ({ name, note, items });
@@ -340,6 +341,7 @@ function swap(ex, bad, used) {
 }
 // Keep rep ranges sensible when an exercise is replaced by one counted differently.
 function fit(from, to, i) {
+  const d = EX[to].dose; if (d) return { ...i, ...d, sets: Math.min(i.sets, d.sets) }; // a fixed dose taken from a study
   if (unit(from) === unit(to) && EX[from].type !== 'round' && EX[to].type !== 'round') return i;
   if (EX[to].type === 'round') return EX[from].type === 'round' ? i : { ...i, sets: 6, lo: 30, hi: 30, rest: 60 };
   return unit(to) === 'sec' ? { ...i, lo: 30, hi: 45 } : { ...i, lo: 10, hi: 15 };
@@ -551,6 +553,7 @@ boxjump: { p: [{ h: [44, 122], t: 42, f: [62, 160], w: [44, 122] }, { h: [92, 48
 jumpsquat: { p: [{ h: [76, 120], t: 38, f: [100, 160], w: [78, 126] }, { h: [100, 56], t: 2, f: [98, 131], w: [120, 6] }], eq: '' },
 medslam: { p: [{ h: [100, 86], t: -4, f: [100, 160], w: [104, -6] }, { h: [72, 116], t: 52, f: [98, 160], w: [126, 132] }], eq: 'ball' },
 medrot: { p: [{ h: [84, 94], t: -8, f: [112, 160], f2: [66, 160], w: [58, 84], w2: [58, 84] }, { h: [98, 92], t: 8, f: [112, 160], f2: [70, 158], w: [150, 58], w2: [150, 58] }], eq: 'ball', set: '<path class="prop" d="M186 0V164"/>' },
+bandhook: { p: [{ h: [92, 91], t: 2, f: [70, 160], f2: [116, 160], w: [96, 48], w2: [116, 42] }, { h: [98, 91], t: 6, f: [74, 159], f2: [116, 160], w: [145, 42], w2: [120, 42] }], eq: 'band', at: [22, 44], eb: 1, set: '<path class="prop" d="M22 4V164"/>' },
 farmer: { p: [{ h: [100, 88], t: 2, f: [120, 160], f2: [82, 157], w: [102, 91], w2: [102, 91] }, { h: [100, 86], t: 2, f: [100, 160], f2: [102, 152], w: [102, 89], w2: [102, 89] }, { h: [100, 88], t: 2, f: [82, 157], f2: [120, 160], w: [102, 91], w2: [102, 91] }], eq: 'db' },
 shadow: { p: [guard, { ...guard, t: 10, w: [148, 38] }, guard, { ...guard, h: [98, 90], t: 14, w2: [156, 40] }], loop: 1, eq: '', ms: 700 },
 sprawl: { p: [{ ...guard, h: [90, 100], t: 24, w: [128, 60], w2: [122, 64] }, { h: [84, 126], t: 74, f: [82, 160], f2: [72, 160], w: [134, 160], w2: [128, 160] }, { h: [88, 115], t: 74, f: [24, 150], f2: [28, 153], w: [133, 160], w2: [128, 160] }, { h: [88, 148], t: 62, f: [14, 157], f2: [15.5, 159], w: [130, 161], w2: [126, 161] }], eq: '', ms: 560, hold: 90, lift: 6 },
@@ -629,6 +632,7 @@ function frame(id, k) {
   o += dl(G) + (on.gl ? ci('spot', h, 10) : '') + (q.cv ? `<path class="trunk${on.to ? ' on' : ''}" d="M${n(h[0])} ${n(h[1])}Q${n((h[0] + sh[0]) / 2)} ${n((h[1] + sh[1]) / 2 + q.cv)} ${n(sh[0])} ${n(sh[1])}"/>` : ln('trunk' + (on.to ? ' on' : ''), h, sh)) + ln(c('nk') + ' neck', sh, hd) + ci('head', hd, 10.5);
   const fa = g.face ?? 1; o += ln('nose', [hd[0] + fa * 9 * Math.cos(na), hd[1] + fa * 9 * Math.sin(na)], [hd[0] + fa * 13 * Math.cos(na), hd[1] + fa * 13 * Math.sin(na)]);
   if (g.eq === 'cable') o += cable(g.at, A[2]);
+  if (g.eq === 'band') o += ln('band', g.at, A[2]);
   if (g.eq === 'bar') o += plate(A[2]);
   if (g.eq === 'barhip') o += plate([h[0] - 1, h[1] - 13]);
   o += da(A) + (on.de ? ci('spot', sh, 7.5) : '');
@@ -1147,11 +1151,11 @@ const ACT = {
     const A = S.active, sh = sheet;
     if (sh.k === 'swap' && sh.live) {
       const o = cur(), n = C.fit(o.ex, v, { ex: v, sets: o.n - o.sets.length || o.n, lo: o.lo, hi: o.hi, rest: o.rest, rir: o.rir, key: o.key });
-      if (sh.keep) { const key = A.pid + ':' + A.di, base = S.custom[key] || C.PROGRAMS.find(p => p.id === A.pid).days[A.di].items; S.custom[key] = base.map(b => b[0] === o.ex || b[0] === o.from ? [v, b[1], n.lo, n.hi, n.rest, b[5] || 0] : b); }
+      if (sh.keep) { const key = A.pid + ':' + A.di, base = S.custom[key] || C.PROGRAMS.find(p => p.id === A.pid).days[A.di].items; S.custom[key] = base.map(b => b[0] === o.ex || b[0] === o.from ? [v, C.EX[v].dose ? n.sets : b[1], n.lo, n.hi, n.rest, b[5] || 0] : b); }
       if (o.sets.length) { o.n = o.sets.length; A.items.splice(A.idx + 1, 0, prep({ ...n, ex: v })); A.idx++; } else A.items[A.idx] = prep({ ...n, ex: v });
       sheet = null; return;
     }
-    const t = C.EX[v].type, d = t === 'round' ? [v, 6, 30, 30, 60] : v === 'walk' ? [v, 1, 1200, 1200, 0] : C.unit(v) === 'sec' ? [v, 3, 30, 45, 60] : [v, 3, 8, 12, 90];
+    const t = C.EX[v].type, z = C.EX[v].dose, d = z ? [v, z.sets, z.lo, z.hi, 90] : t === 'round' ? [v, 6, 30, 30, 60] : v === 'walk' ? [v, 1, 1200, 1200, 0] : C.unit(v) === 'sec' ? [v, 3, 30, 45, 60] : [v, 3, 8, 12, 90];
     if (sh.back.k === 'list') { A.items.push(prep({ ex: v, sets: d[1], lo: d[2], hi: d[3], rest: d[4], rir: 2 })); sheet = { k: 'list' }; } else { sheet = sh.back; if (sh.at !== undefined) sheet.items[sh.at] = d; else sheet.items.push(d); }
   },
   edit() { const key = program().id + ':' + day(); sheet = { k: 'edit', items: (S.custom[key] || program().days[day()].items).map(x => [...x]) }; },
@@ -1360,7 +1364,7 @@ bench: { ...lie, az: 30, gw: 3.2 }, dbbench: { ...lie, az: 30, gw: [2.1, 3.3] },
 ohp: { az: 40, g: 'over', gw: 2.5, e: [.35, -1, .4] }, dbsp: { az: 62, g: 'over', seat: 1, e: [.6, -1, .3], z: .3 }, lateral: { az: 60, el: 24, K: [0, 0, -1], z: .5 }, cablelat: { az: 66, el: 24, K: [0, 0, -1], z: .5 }, facepull: { az: -34, gw: [.7, 2.3], K: [.3, -1, 0], e: [1, .25, -.3] }, reardelt: { az: -58, seat: 1, K: [0, -1, 0], R: 5.7, e: [1, .1, -.2] }, dbreardelt: { az: -48, t: 74, K: [0, 0, -1], z: 0, e: [.3, 1, 0], el: 14 },
 row: { az: back, g: 'over', gw: 2.4, fl: .45 }, csrow: { az: back, gw: 1.9, fl: .4 }, cablerow: { az: back, gw: .7, fl: .25 }, dbrow: { az: -34, el: 14, gw: 1.9, fl: .15, flat2: 1 }, latpull: { az: -62, el: 6, seat: 1, g: 'over', t: -10, z: .9, e: [.35, -1, -.1] }, pullup: { az: -62, el: 2, g: 'over', t: -8, z: .7, eq: 'topbar', e: [.35, -1, -.1] }, shrug: { az: -56, K: [0, 0, -1], z: .3 }, bbshrug: { az: -56, g: 'over', z: 1.1 },
 curl: { az: 38, g: 'under', gw: 1.9, fl: .05, eq: 'ez' }, inccurl: { az: 40, g: 'under', gw: 2.3, fl: .05 }, pushdown: { az: -26, g: 'over', gw: .9, fl: .05, eq: 'cablebar' }, ohtri: { az: -24, gw: .7, fl: .1 }, extrot: { az: -122 }, plank: { az: 40, el: 5, gw: 1.9, fl: 0, abs: 1 }, pallof: { az: 62, fw: 2 }, hangknee: { az: 38, el: 2, g: 'over', gw: 2.3, eq: 'topbar', e: [.5, -.2, 1] }, backext: { az: -32, gw: .9, e: [1, -.3, 0] },
-neckflex: { az: 24, el: 18, gw: 1.1, open: 1, e: [1, -.3, 0] }, neckext: { az: 24, el: 14, gw: 2.4, flip: 1 }, neckside: { az: 72, K: [0, 0, -1] }, boxjump: { az: 30, gw: 2 }, jumpsquat: { az: 36, gw: 2, fw: 1.5, kf: .4 }, medslam: { az: 36, gw: .85, fw: 1.6, kf: .3 }, medrot: { az: 44, gw: .85, tw: [-52, 22], cx: [-1.6, .3], fw: .9 }, farmer: { az: 36, gw: 2.6, fw: .8 }, shadow: { az: 48, gw: .85, fw: .9, tw: [12, 38, 12, -32], fl: .5, K: [.3, -1, 0], P: [[0, 1], [3, 0]] }, sprawl: { az: 32, gw: 1.9 }, bikeint: { az: 26, gw: 2, fw: .8, g: 'over' },
+neckflex: { az: 24, el: 18, gw: 1.1, open: 1, e: [1, -.3, 0] }, neckext: { az: 24, el: 14, gw: 2.4, flip: 1 }, neckside: { az: 72, K: [0, 0, -1] }, boxjump: { az: 30, gw: 2 }, jumpsquat: { az: 36, gw: 2, fw: 1.5, kf: .4 }, medslam: { az: 36, gw: .85, fw: 1.6, kf: .3 }, medrot: { az: 44, gw: .85, tw: [-52, 22], cx: [-1.6, .3], fw: .9 }, bandhook: { az: 44, tw: [-32, 40], cx: [-1.2, .35], gw: [2.4, .45], fw: .9, e: [1, .05, -.1], e2: [.35, -1, 0], K: [0, -1, 0] }, farmer: { az: 36, gw: 2.6, fw: .8 }, shadow: { az: 48, gw: .85, fw: .9, tw: [12, 38, 12, -32], fl: .5, K: [.3, -1, 0], P: [[0, 1], [3, 0]] }, sprawl: { az: 32, gw: 1.9 }, bikeint: { az: 26, gw: 2, fw: .8, g: 'over' },
 w_march: { az: 36, gw: 2, fw: .9 }, w_arm: { az: 40, gw: 2.3, open: 1 }, w_cat: { az: 16, el: 12, gw: 1.9, abs: 1, flat: 1, fl: .1 }, w_rot: { az: 34, el: 16, gw: 1.9, tw: [8, -55], abs: 1, flat: [1, 0], flat2: 1, open: 1, e: [1, 0, 0] }, w_lunge: { az: 34, el: 14, gw: [1.4, 2.4], tw: [6, -58], fw: .9, abs: 1, flat: [1, 0], flat2: 1, open: 1, e: [.6, .4, -.6] }, w_swing: { az: -30, gw: 1.9, fw: .8, open: 1, flat2: 'side', WF: [2.85, -1.2, 2.6], e: [.2, -1, -.3] }, w_ankle: { az: 34, gw: 1.9, fw: .8, flat: 'wall', open: 1 }, w_squat: { az: 40, gw: 1.9, fw: 1.75, kf: .5, open: 1, K: [0, -1, 0] }, w_hinge: { az: back, gw: 1.7, open: 1, e: [1, 0, -.4] }, w_bridge: { az: 28, el: 14, gw: 2.6, open: 1, K: [-1, 0, 0] }, w_wall: { az: 24, gw: [2.2, 2.6], flat: 'wall', open: 1, e: [1, -.6, 0] },
 b_stand: { az: 40, gw: 1.7, fw: .8, open: 1, e: [1, 0, -.4] }, b_eyes: { az: 40, gw: 1.7, fw: .8, open: 1, e: [1, 0, -.4] }, b_reach: { az: 30, gw: 1.7, fw: .8, open: 1, e: [1, 0, -.4] }, b_squat: { az: 36, gw: 1.5, fw: .8, open: 1, K: [0, -1, 0] }, b_hinge: { az: 28, gw: 1.7, fw: .8, open: 1, e: [1, 0, -.4] },
 s_hip: { az: 34, gw: 1.6, fw: .9, open: 1, e: [1, .2, -.6] }, s_quad: { az: 28, gw: 1.3, fw: .8, open: 1, flat2: 'wall', e: [.3, -.2, -1], e2: [.3, -1, 0] }, s_ham: { az: 22, el: 14, gw: .9, open: 1 }, s_glute: { az: 56, el: 6, gw: 1.2, open: 1, fig4: 1 }, s_groin: { az: 66, el: 34, open: 1, fly: 1 }, s_calf: { az: -26, gw: 1.9, fw: .8, flat: 'wall', open: 1 }, s_chest: { az: 66, open: 1, W: [[5.2, 2.6, .2], [5, 2.6, -1.1]], W2: [[-2.9, -5.4, .3], [-2.7, -5.3, .5]], e: [1, -1, 0], tw: [0, -28], K: [0, 0, 0] }, s_rear: { az: 112, open: 1, W: [[2.6, -.4, 4.6], [-2.6, -.4, 4]], W2: [[-2.6, -5, .5], [.3, -1, 4.4]], e: [.3, -1, 0], e2: [.6, -1, .3] }, s_lat: { az: 24, el: 16, gw: 1.5, abs: 1, flat: 1, fl: .2 }, s_tri: { az: 118, el: 14, open: 1, W: [[1.1, 1, -1.5], [.5, .2, -1.7]], W2: [[-1.4, 1.6, .2], [.9, 3.5, -.3]], e: [.35, 1, .1], e2: [1, .4, .4] },
@@ -1432,7 +1436,7 @@ function solve(id, k) {
 const U4 = new Float32Array(NB * 12);
 function matrices(o) { D.bones.forEach((b, i) => { const m = o[b[0]], c = m.c || J[i]; for (let r = 0; r < 3; r++) { U4.set(m.R[r], i * 12 + r * 4); U4[i * 12 + r * 4 + 3] = m.o[r] - dot(m.R[r], c); } }); return U4; }
 /* ---------- things: boxes, rods, balls, rings ---------- */
-const COL = { pad: [.2, .22, .26], metal: [.55, .58, .62], iron: [.3, .32, .36], plate: [.17, .18, .2], ball: [.35, .25, .2], cable: [.62, .64, .68] };
+const COL = { pad: [.2, .22, .26], metal: [.55, .58, .62], iron: [.3, .32, .36], plate: [.17, .18, .2], ball: [.35, .25, .2], cable: [.62, .64, .68], band: [.80, .22, .16] };
 const box = (c, s, col, R = I3) => ({ t: 'box', c, R, s, col }), rod = (a, b, r, col) => { const d = sub(b, a), L = len(d); return { t: 'cyl', c: mul(add(a, b), .5), R: frame(d, [.01, 1, .02]), s: [r, r, L / 2], col }; }, rodx = (c, r, h, col) => rod(add(c, [-h, 0, 0]), add(c, [h, 0, 0]), r, col), ball = (c, r, col) => ({ t: 'ball', c, R: I3, s: [r, r, r], col });
 const setCache = {};
 function room(id) {
@@ -1458,6 +1462,7 @@ function gear(id, o) {
   if (eq === 'db' || eq === 'dbh') { dumb(gR, o.KR); if (!(id === 'dbrow')) dumb(gL, o.KL); }
   if (eq === 'dbv') { const c = add(mid, [0, .1, .15]); a.push(rod(add(c, [0, -1, 0]), add(c, [0, 1, 0]), .16, COL.metal), rod(add(c, [0, .55, 0]), add(c, [0, 1.25, 0]), .85, COL.plate), rod(add(c, [0, -1.25, 0]), add(c, [0, -.55, 0]), .85, COL.plate)); }
   if (eq === 'cable') { a.push(rod(add(gR, o.KR, -.5), add(gR, o.KR, .5), .12, COL.iron), rod(add(gL, o.KL, -.5), add(gL, o.KL, .5), .12, COL.iron)); const m = add(mid, norm(sub(at, mid)), .7); a.push(rod(gR, m, .05, COL.cable), rod(gL, m, .05, COL.cable), rod(m, at, .05, COL.cable), rodx(at, .4, .14, COL.iron)); }
+  if (eq === 'band') a.push(rod(gR, [-1.9, at[1], at[2]], .1, COL.band));
   if (eq === 'cablebar') a.push(rodx(mid, .13, 1.9, COL.metal), rod(mid, at, .05, COL.cable), rodx(at, .4, .14, COL.iron));
   if (eq === 'cable1') a.push(rod(gL, at, .05, COL.cable), ball(at, .3, COL.iron), rod(add(gL, o.KL, -.5), add(gL, o.KL, .5), .12, COL.iron)); if (eq === 'cablep') a.push(rod(mid, [-9, mid[1], mid[2]], .05, COL.cable), rodx(mid, .13, .5, COL.iron));
   if (eq === 'barh') a.push(rodx(mid, .14, 5.8, COL.metal), rod(mid, [0, Y(g.at[1]), mid[2]], .05, COL.cable)); if (eq === 'grip' || eq === 'grip2') for (const s of ['R', 'L']) a.push(rod(add(o['grip' + s], o['K' + s], -.75), add(o['grip' + s], o['K' + s], .75), .14, COL.iron));
