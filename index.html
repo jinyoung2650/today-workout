@@ -74,6 +74,9 @@ a{color:var(--modetext);font-weight:650}
 .proof li{padding:12px 0;border-top:1px solid var(--soft)}.proof li:first-child{border-top:0}.proof a{display:inline-block;padding:10px 14px 10px 0;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.nums button{min-height:56px;font-weight:700}
 .hero .ghost{background:none;color:#fff;width:100%;margin-top:6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.need{font-size:16px;margin-top:14px}.need b{font-size:28px;font-weight:800}.meter{height:12px;border-radius:6px;background:#ffffff38;position:relative;margin-top:4px}.meter i{display:block;height:100%;border-radius:6px;background:#fff}.meter em{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px var(--mode);border-radius:2px}.hero .clear{background:none;color:#fff;font-size:20px}.hero .seg:has(+.go){margin-bottom:12px}
+.eat{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:10px 0;font-weight:500}.eat .x{flex:1}.eat b{display:block;line-height:1.35}.eat .w{text-align:right;font-weight:750;white-space:nowrap}.eat small{display:block;font-weight:500}li:has(>.eat){border-bottom:1px solid var(--line)}.eat.box{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.pickf{display:flex;align-items:center;gap:8px}.pickf .ico{font-size:20px;color:var(--modetext)}.qn{font-size:44px;line-height:1.3;font-weight:800;color:var(--ink)}
 </style><style>svg .halo,svg .floor,svg .prop,svg .near,svg .far,svg .trunk,svg .cable,svg .iron,svg .iron2,svg .plateedge,svg .nose,svg .wheel{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg .floor{stroke:var(--line);stroke-width:2}svg .prop,svg .wheel{stroke:var(--prop);stroke-width:7}svg .wheel{stroke-width:4}svg .box{fill:var(--prop)}
 svg .near{stroke:var(--fig);stroke-width:10}svg .far{stroke:var(--figfar);stroke-width:9}svg .trunk{stroke:var(--fig);stroke-width:17}
@@ -433,7 +436,7 @@ const STAND = { max: 45, tries: 3 };
 const stand = ([l, r]) => { const f = a => Math.min(STAND.max, Math.round(Math.max(0, ...a) * 10) / 10); return { l: f(l), r: f(r) }; };
 /* 1 = left, 2 = right, 0 = cannot tell. The weaker side often flips between days, so it takes three tests in a row. */
 function shortSide(log) { const a = (log || []).slice(-3); return a.length < 3 ? 0 : a.every(x => x.l < x.r) ? 1 : a.every(x => x.r < x.l) ? 2 : 0; }
-const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, nextReps, warmup, phase, advance, unit, duration, swap, fit, build, volume, habits, digits, imbalance, STAND, stand, shortSide, num, clamp, STEP };
+const api = { EX, EQUIP, PAIN, PROGRAMS, goal, pace, body, start, round, step, loaded, e1rm, forReps, plates, last, best, suggest, nextSet, nextReps, warmup, phase, advance, unit, itemSec, duration, swap, fit, build, volume, habits, digits, imbalance, STAND, stand, shortSide, num, clamp, STEP };
 if (typeof module !== 'undefined' && module.exports) { for (const k in EX) EX[k].fig = k; module.exports = api; } else { for (const k in EX) EX[k].fig = k; root.Core = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>/* Warm-up moves and held stretches: data and what to do on a given day. No DOM access. */
@@ -697,6 +700,242 @@ function stop() { live = null; root.Show?.stop(); }
 const api = { FIGS, shows, turned, info, at, foot, LEN: { T, U, F, H, S }, pose, ik, svg, play, stop, frame };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Fig = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+</script><script>/* Made from the food ministry's nutrition database (various.foodsafetykorea.go.kr, read 2026-12-29). Do not edit by hand: tools/foods/ makes it.
+   id, name, group, unit, grams in one unit, kcal per 100g, protein g per 100g */
+(function(){const D=[
+["rice","흰밥","grain","공기",210,152.0,2.6],
+["brown","현미밥","grain","공기",210,166.0,3.4],
+["mixrice","잡곡밥","grain","공기",210,146.0,5.3],
+["instrice","즉석밥","grain","개",210,152.0,2.1],
+["swpot","찐 고구마","grain","개",150,163.0,1.1],
+["swpot2","군고구마","grain","개",150,188.0,1.1],
+["potato","찐 감자","grain","개",150,75.0,1.9],
+["oat","오트밀 (마른 것)","grain","그릇",50,382.0,13.2],
+["bread","식빵","grain","장",35,284.0,9.1],
+["bagel","베이글","grain","개",100,291.0,9.3],
+["ricecake","가래떡","grain","줄",100,213.0,3.7],
+["cereal","시리얼","grain","그릇",40,378.0,5.1],
+["noodle","삶은 소면","grain","그릇",250,123.0,3.5],
+["chbreast","닭가슴살 삶은 것","meat","덩이",100,127.0,28.1],
+["chbreast2","닭가슴살 구운 것","meat","덩이",100,164.0,35.5],
+["chsmoke","훈제 닭가슴살","meat","팩",100,114.0,24.1],
+["chthigh","닭 넓적다리 구운 것 (껍질째)","meat","100g",100,238.0,26.3],
+["pktender","돼지 안심 구운 것","meat","100g",100,172.0,30.2],
+["pkloin","돼지 등심 구운 것","meat","100g",100,184.0,32.1],
+["pkhind","돼지 뒷다리 구운 것","meat","100g",100,212.0,30.2],
+["pkneck","돼지 목살 구운 것","meat","100g",100,264.0,24.1],
+["pkbelly","삼겹살 구운 것","meat","100g",100,484.0,22.8],
+["pkboil","앞다리 수육","meat","100g",100,310.0,27.5],
+["bfround","소 우둔 (생고기 무게)","meat","100g",100,162.0,23.0],
+["bfsirloin","소 등심 (생고기 무게)","meat","100g",100,309.0,18.6],
+["bfstrip","소 채끝 (생고기 무게)","meat","100g",100,230.0,17.6],
+["bfbrisket","소 양지 (생고기 무게)","meat","100g",100,248.0,20.2],
+["duck","훈제오리 구운 것","meat","100g",100,259.0,26.9],
+["jerky","육포","meat","봉",30,351.0,49.0],
+["ham","슬라이스햄","meat","장",15,193.0,17.0],
+["bacon","베이컨 구운 것","meat","장",10,381.0,32.3],
+["sausage","비엔나소시지","meat","개",10,251.0,15.3],
+["chsauce","소스 닭가슴살 팩","meat","팩",100,125.0,17.9],
+["mackerel","고등어 구운 것","fish","토막",70,264.0,25.2],
+["salmonraw","연어회","fish","100g",100,106.0,20.6],
+["salmon","연어구이","fish","100g",100,234.0,24.8],
+["hairtail","갈치구이","fish","토막",70,138.0,21.5],
+["croaker","조기구이","fish","마리",70,177.0,19.3],
+["tuna","참치캔 (기름째)","fish","캔",100,185.0,22.3],
+["flatfish","광어회","fish","100g",100,125.0,22.4],
+["squid","오징어 구운 것","fish","100g",100,108.0,23.6],
+["octopus","데친 낙지","fish","100g",100,89.0,18.1],
+["shrimp","흰다리새우","fish","마리",15,97.0,21.3],
+["oyster","굴","fish","100g",100,99.0,12.6],
+["clam","바지락","fish","100g",100,74.0,12.3],
+["crabstick","게맛살","fish","개",20,93.0,11.7],
+["fishcake","어묵","fish","장",40,169.0,11.4],
+["eel","장어구이 (붕장어)","fish","100g",100,250.0,25.1],
+["egg","삶은 달걀","egg","개",50,145.0,13.5],
+["eggfry","달걀프라이","egg","개",50,208.0,15.7],
+["eggwhite","삶은 달걀 흰자","egg","개",33,51.0,11.6],
+["milk","우유","egg","잔",200,67.0,3.1],
+["milklow","저지방 우유","egg","잔",200,46.0,3.2],
+["yogurt","떠먹는 플레인 요거트","egg","개",100,86.0,4.5],
+["cheese","체다치즈","egg","장",20,298.0,18.8],
+["mozz","모차렐라치즈","egg","100g",100,236.0,17.3],
+["cottage","코티지치즈","egg","100g",100,99.0,13.3],
+["whey","프로틴 가루","egg","스쿱",30,387.0,68.8],
+["pdrink","단백질 음료","egg","병",250,70.0,6.5],
+["greek","그릭요거트","egg","그릇",100,164.0,11.0],
+["pbar","단백질바","egg","개",50,514.0,25.0],
+["greekhi","고단백 그릭요거트 (무가당)","egg","그릇",200,75,7.4],
+["tofu","두부","bean","모",300,97.0,9.6],
+["softtofu","순두부","bean","봉",350,44.0,6.8],
+["silktofu","연두부","bean","팩",250,50.0,4.7],
+["soymilk","두유","bean","팩",190,62.0,3.0],
+["soymilk0","무가당 두유","bean","팩",190,47.0,4.7],
+["natto","낫토","bean","팩",50,181.0,17.2],
+["soybean","삶은 콩 (대두)","bean","100g",100,201.0,17.8],
+["chickpea","삶은 병아리콩","bean","100g",100,183.0,9.2],
+["lentil","삶은 렌틸콩","bean","100g",100,150.0,9.8],
+["almond","아몬드","bean","줌",25,594.0,23.4],
+["walnut","호두","bean","줌",25,688.0,15.5],
+["peanut","볶은 땅콩","bean","줌",25,567.0,28.5],
+["pbutter","땅콩버터","bean","큰술",16,598.0,22.2],
+["banana","바나나","veg","개",100,77.0,1.1],
+["apple","사과","veg","개",200,52.0,0.3],
+["pear","배","veg","개",400,45.0,0.3],
+["mandarin","귤","veg","개",80,39.0,0.5],
+["orange","오렌지","veg","개",200,47.0,1.1],
+["grape","건포도","veg","줌",20,297.0,2.6],
+["strawberry","딸기","veg","개",20,33.0,0.8],
+["blueberry","블루베리","veg","컵",100,43.0,0.5],
+["kiwi","그린키위","veg","개",80,61.0,0.9],
+["watermelon","수박","veg","조각",150,30.0,0.8],
+["mango","망고","veg","100g",100,59.0,0.7],
+["tomato","토마토","veg","개",200,19.0,0.8],
+["cherrytom","방울토마토","veg","개",15,25.0,1.0],
+["avocado","아보카도","veg","개",140,160.0,2.0],
+["broccoli","데친 브로콜리","veg","접시",80,26.0,3.2],
+["cabbage","찐 양배추","veg","접시",80,28.0,1.3],
+["lettuce","상추","veg","줌",60,19.0,1.4],
+["iceberg","양상추","veg","접시",80,14.0,0.7],
+["cucumber","오이","veg","개",150,13.0,1.1],
+["carrot","당근","veg","개",160,33.0,0.8],
+["kimchi","배추김치","veg","접시",40,38.0,2.0],
+["kkakdugi","깍두기","veg","접시",40,40.0,1.4],
+["spinach","시금치나물","veg","접시",50,69.0,3.7],
+["sprout","콩나물무침","veg","접시",50,69.0,3.9],
+["gim","조미김","veg","봉",5,574,21.5],
+["gimbap","김밥","dish","줄",230,140.0,4.8],
+["trigimbap","참치마요 삼각김밥","dish","개",100,172.0,3.9],
+["bibimbap","비빔밥","dish","그릇",450,142.0,6.9],
+["hoedeop","회덮밥","dish","그릇",500,137.0,6.0],
+["friedrice","볶음밥","dish","그릇",350,183.0,5.6],
+["omurice","오므라이스","dish","그릇",400,173.0,6.5],
+["curry","카레라이스","dish","그릇",480,108.0,3.1],
+["jeyuk","제육볶음","dish","접시",200,151.0,12.2],
+["bulgogi","소불고기","dish","접시",200,170.0,16.4],
+["dakgalbi","닭갈비","dish","접시",300,149.0,11.5],
+["jjimdak","찜닭","dish","접시",400,91.0,7.6],
+["dakbok","닭볶음탕","dish","그릇",300,111.0,11.9],
+["pkgalbi","돼지갈비구이","dish","접시",200,240.0,19.5],
+["jokbal","족발","dish","접시",200,220.0,28.9],
+["ojbok","오징어볶음","dish","접시",200,128.0,9.8],
+["nakbok","낙지볶음","dish","접시",200,91.0,5.8],
+["kimchijj","김치찌개","dish","그릇",400,61.0,3.8],
+["doenjj","된장찌개","dish","그릇",300,46.0,3.4],
+["sundubu","순두부찌개","dish","그릇",400,35.0,3.0],
+["budae","부대찌개","dish","그릇",500,67.0,3.1],
+["dongtae","동태찌개","dish","그릇",400,44.0,6.1],
+["sundaeguk","순댓국 (밥 빼고)","dish","그릇",600,68.0,5.4],
+["gukbap","돼지·순대국밥","dish","그릇",900,75.0,3.2],
+["sprgukbap","콩나물국밥","dish","그릇",780,52.0,1.4],
+["seolleong","설렁탕 (밥 빼고)","dish","그릇",600,24.0,4.3],
+["samgye","삼계탕","dish","그릇",900,101.0,10.7],
+["galbitang","갈비탕 (밥 빼고)","dish","그릇",670,54.0,8.5],
+["yukgae","육개장 (밥 빼고)","dish","그릇",440,30.0,3.7],
+["gamjatang","감자탕","dish","그릇",530,71.0,6.3],
+["haejang","선지해장국 (밥 빼고)","dish","그릇",700,31.0,4.9],
+["chueo","추어탕 (밥 빼고)","dish","그릇",350,54.0,3.2],
+["miyeok","미역국","dish","그릇",400,12.0,0.7],
+["shabu","소고기 샤부샤부","dish","그릇",600,44.0,4.8],
+["jajang","짜장면","dish","그릇",650,123.0,3.0],
+["jjamppong","짬뽕","dish","그릇",800,58.0,2.8],
+["naeng","물냉면","dish","그릇",700,55.0,2.0],
+["bibimnoodle","비빔국수","dish","그릇",500,102.0,3.0],
+["kalguksu","칼국수","dish","그릇",700,77.0,3.3],
+["pho","쌀국수","dish","그릇",600,53.0,2.6],
+["ramen","라면","dish","그릇",550,82.0,1.7],
+["spaghetti","스파게티","dish","그릇",395,138.0,4.1],
+["tteokbokki","떡볶이","dish","접시",180,144.0,3.5],
+["sundae","순대","dish","접시",200,181.0,6.5],
+["tangsu","탕수육","dish","접시",200,225.0,13.1],
+["dumpling","고기만두","dish","개",35,198.0,7.8],
+["sushi","모둠초밥","dish","접시",300,154.0,8.5],
+["donkatsu","돈가스","dish","접시",200,280.0,13.8],
+["chicken","치킨 (튀긴 닭)","dish","100g",100,301.0,21.7],
+["pizza","피자","dish","조각",100,258.0,10.0],
+["burger","햄버거","dish","개",200,225.0,11.0],
+["sandwich","샌드위치","dish","개",155,206.0,4.3],
+["chsalad","닭가슴살 샐러드","dish","접시",205,120.0,9.6],
+["hotdog","핫도그","dish","개",100,341.0,8.0],
+["eggroll","달걀말이","dish","접시",100,193.0,17.2],
+["eggsteam","달걀찜","dish","그릇",110,119.0,11.1],
+["tofujorim","두부조림","dish","접시",100,143.0,9.6],
+["jangjorim","소고기 장조림","dish","접시",50,188.0,14.9],
+["eomukbok","어묵볶음","dish","접시",70,197.0,8.4],
+["japchae","잡채","dish","접시",200,146.0,4.7],
+["pajeon","파전","dish","장",150,195.0,4.6],
+["cup","컵라면","dish","개",86,436.0,9.0],
+["oil","올리브유","etc","큰술",13,921.0,0.0],
+["sesameoil","참기름","etc","큰술",13,920.0,0.0],
+["butter","버터","etc","조각",10,760.0,0.5],
+["mayo","마요네즈","etc","큰술",13,682.0,0.9],
+["honey","꿀","etc","큰술",20,313.0,0.3],
+["sugar","설탕","etc","작은술",4,386.0,0.0],
+["gochujang","고추장","etc","큰술",18,205.0,3.7],
+["ssamjang","쌈장","etc","큰술",18,240.0,9.9],
+["americano","아메리카노","etc","잔",350,4.0,0.2],
+["latte","카페라테","etc","잔",350,38.0,1.7],
+["cola","콜라","etc","캔",250,38.0,0.0],
+["oj","오렌지 주스","etc","잔",200,36.0,0.6],
+["beer","맥주","etc","캔",500,45.0,0.2],
+["soju","소주","etc","병",360,124.0,0.0],
+["makgeolli","막걸리","etc","병",750,52.0,1.0],
+["wine","레드 와인","etc","잔",150,101.0,0.2],
+["icecream","바닐라 아이스크림","etc","컵",100,179.0,5.0],
+["choco","밀크초콜릿","etc","개",40,549.0,7.8],
+["chips","감자칩","etc","봉",60,536.0,5.0],
+["cracker","크래커","etc","봉",50,444.0,10.4],
+["cake","초콜릿 케이크","etc","조각",100,417.0,5.2]
+];if(typeof module==='object'&&module.exports)module.exports=D;else window.FOODS=D})();
+</script><script>/* Food log: what was eaten, how much a day needs, what is left. No screen code here.
+   Resting energy: ten Haaf & Weijs 2014 (PMID 25275434). Lifting 3.5 MET and hard rounds 7.5 MET: 2024 Compendium codes 02054, 02040.
+   Day factor, the 15% cut, the 10% gain and the 150 kcal step are this app's own guesses. */
+(function () {
+'use strict';
+const node = typeof module === 'object' && module.exports, C = node ? require('./core.js') : window.Core, num = C.num;
+const LIST = (node ? require('./fooddata.js') : window.FOODS).map(([id, name, grp, unit, g, k, p]) => ({ id, name, grp, unit, g, k, p })), BY = Object.fromEntries(LIST.map(f => [f.id, f]));
+const GROUPS = { meat: '고기', fish: '생선·해산물', egg: '달걀·유제품', bean: '콩·두부·견과', grain: '밥·빵·면', dish: '한 그릇·반찬', veg: '채소·과일', etc: '간식·음료·양념' };
+const get = (id, mine) => BY[id] || (mine || []).find(f => f.id === id), r1 = v => Math.round(v * 10) / 10, DAY = 864e5;
+const val = (e, mine) => { const f = get(e.id, mine); return f ? { k: Math.round(f.k * e.g / 100), p: r1(f.p * e.g / 100) } : { k: 0, p: 0 }; };
+const sum = (l, mine) => (l || []).reduce((a, e) => { const v = val(e, mine); return { k: a.k + v.k, p: r1(a.p + v.p) }; }, { k: 0, p: 0 });
+const day = (d, mine) => !d ? { k: 0, p: 0 } : d.s ? { k: d.s[0], p: d.s[1] } : sum(d.l, mine);
+function rest(p) {
+  const w = num(p.weight), bf = num(p.bf);
+  return bf !== null ? 22.771 * w * (1 - bf / 100) + 484.264 : 11.936 * w + 587.728 * num(p.height) / 100 - 8.129 * (num(p.age) || 30) + (p.sex === 'f' ? 0 : 191.027) + 29.279;
+}
+/* Energy the session adds on top of what the day already counts (act). */
+function burn(items, kg, min, act) {
+  const all = items.reduce((a, i) => a + C.itemSec(i), 0); if (!all || !min) return 0;
+  const hard = items.filter(i => C.EX[i.ex].type === 'round').reduce((a, i) => a + C.itemSec(i), 0) / all;
+  return Math.round((3.5 + 4 * hard - act) * num(kg) * min / 60 / 10) * 10;
+}
+const canCut = p => (num(p.age) || 30) >= 18 && C.body(p).bmi >= 18.5;
+function aim(p, log, want) { if (want === 'cut' && !canCut(p)) want = null; if (want) return want; const g = C.goal(p, log); return g && !g.done && canCut(p) ? 'cut' : 'keep'; }
+function target(p, o) {
+  const r = rest(p), keep = r * o.act, b = o.aim === 'cut' ? keep - Math.min(500, keep * .15) : o.aim === 'gain' ? keep * 1.1 : keep, w = b + (o.adj || 0), floor = w < r;
+  const v = Math.round(Math.max(w, r) / 10) * 10 + (o.burn || 0), pr = C.body(p).protein;
+  return { k: v, p: pr, enough: Math.round(num(p.weight) * 1.6 / 5) * 5, floor, rest: Math.round(r) };
+}
+/* +-150 kcal, only after 4 weeks of weigh-ins (8 or more) and 4 weeks after the last change: water hides fat loss before that. */
+function tune(log, a, at, now) {
+  const l = (log || []).filter(b => num(b.weight) !== null), v = l.filter(b => now - b.date <= 29 * DAY); if (a !== 'cut' || v.length < 8 || now - l[0].date < 28 * DAY || now - (at || 0) < 28 * DAY && at) return 0;
+  const s = C.pace(l)?.state; return s === 'slow' ? -150 : s === 'fast' ? 150 : 0;
+}
+const RICH = ['chbreast2', 'chsauce', 'greekhi', 'whey', 'tofu', 'egg', 'tuna', 'pkhind', 'softtofu', 'milk', 'shrimp', 'eggwhite'];
+/* Up to three ways to add about 30 g of protein in one go without passing the energy that is left. Never more than 350 g of one food. */
+function fill(gap, left) {
+  if (gap < 5) return []; const want = Math.min(gap, 30), out = [];
+  for (const id of RICH) { const f = BY[id], h = f.g / 2, per = f.p * h / 100; let n = Math.min(Math.max(1, Math.round(want / per)), Math.max(1, Math.floor(350 / h))); while (n > 0 && f.k * h * n / 100 > left) n--; if (n && per * n >= Math.min(10, want * .8)) out.push({ id, g: h * n }); if (out.length === 3) break; }
+  return out;
+}
+const key = d => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function trim(days, mine, now) { const lim = key(now - 60 * DAY), n = {}; for (const k in days) n[k] = k < lim && days[k].l ? (({ l, ...x }) => ({ ...x, s: (v => [v.k, v.p])(sum(l, mine)) }))(days[k]) : days[k]; return n; }
+/* Average of the days that have something written, last 7 days before today. */
+function week(days, mine, now) { const v = []; for (let i = 1; i <= 7; i++) { const d = new Date(now); d.setDate(d.getDate() - i); const x = day(days[key(d)], mine); if (x.k) v.push(x); } return v.length ? { n: v.length, k: Math.round(v.reduce((a, x) => a + x.k, 0) / v.length), p: Math.round(v.reduce((a, x) => a + x.p, 0) / v.length) } : null; }
+const flat = t => String(t).replace(/\s/g, '').replace(/계란/g, '달걀').replace(/순대국/g, '순댓국').replace(/소고기|쇠고기/g, '소').toLowerCase();
+const find = (t, mine) => { t = flat(t); const rev = f => f.name.split(' ').reverse().join(''); return [...(mine || []).filter(f => !f.off), ...LIST].filter(f => flat(f.name).includes(t) || flat(rev(f)).includes(t)); };
+const api = { LIST, BY, GROUPS, get, val, sum, day, rest, burn, canCut, aim, target, tune, fill, key, trim, week, find };
+if (node) module.exports = api; else window.Food = api;
+})();
 </script><script>/* Saves to: iPhone app file (native bridge) > private artifact database > this browser. */
 (function () {
 'use strict';
@@ -737,9 +976,9 @@ window.Store = { load, save, parse, native, isNative: !!nat };
 'use strict';
 const C = Core, W = Flow, $ = s => document.querySelector(s), app = $('#app'), DAY = 864e5;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ v: 3, profile: null, mode: 'mma', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, held: {}, slip: {}, again: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, ease: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], bal: [], flow: null });
+const fresh = () => ({ v: 3, profile: null, mode: 'mma', cardio: 1, pid: { gym: 'gym_fighter', mma: 'mma_solo' }, done: {}, held: {}, slip: {}, again: {}, next: {}, minutes: 60, cond: 1, pain: [], set: { sound: true, voice: true, auto: true, deload: true, ease: true, noEquip: [] }, notes: {}, custom: {}, bodylog: [], hist: [], active: null, draft: {}, pre: 1, post: 1, flex: [], bal: [], flow: null, food: { aim: null, act: 1.3, adj: 0, adjAt: 0, mine: [], days: {} } });
 const fill = s => {
-  const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, pid: { ...f.pid, ...s.pid } };
+  const f = fresh(); if (!s) return f; const n = { ...f, ...s, set: { ...f.set, ...s.set }, food: { ...f.food, ...s.food }, pid: { ...f.pid, ...s.pid } };
   if ((s.v || 1) < 2 && n.pid.gym === 'gym_full') n.pid.gym = 'gym_fighter'; // v2: the goal became a fighter's physique
   if ((s.v || 1) < 3) { n.v = 3; if (n.mode !== 'mma') { n.mode = 'mma'; n.pid.mma = 'mma_solo'; view.moved = 1; } } // v3: function comes first
   return n;
@@ -801,8 +1040,8 @@ function today() {
 }
 const mins = steps => Math.max(1, Math.round(W.seconds(steps) / 60)) + '분';
 const flowList = (t, steps) => { const ids = [...new Set(steps.map(x => x.id))]; return `<li><details><summary>${t} <small>${mins(steps)} · ${ids.length}가지</small></summary><ul>${ids.map(id => `<li class="ex">${Fig.svg(id, 1)}<div class="x" style="flex:1"><b>${W.ST[id].name}</b><small>${W.ST[id].uni ? '한쪽 ' : ''}${say(W.ST[id].sec)}${steps.filter(x => x.id === id && x.side < 2).length > 1 ? ' × 2번' : ''} · ${W.ST[id].feel}</small></div></li>`).join('')}</ul><p class="s" style="padding:8px 0">${t === '준비운동' ? '운동 전에는 멈춰서 오래 늘리지 않고 움직이며 풀어요. 무거운 운동은 이어서 웜업 세트로 준비해요.' : '근육통을 줄이는 효과는 거의 없고, 몸을 유연하게 하는 시간이에요. 유연성을 늘리려면 한 부위 60초씩 주 2일 이상이 권장돼요. 길게를 고르면 60초예요.'} 관절이 아프거나 저리면 바로 멈추세요.</p></details></li>`; };
-const ICON = { today: '<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>', log: '<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>' };
-const nav = () => `<nav aria-label="메뉴">${[['today', '오늘'], ['log', '기록'], ['me', '내 몸']].map(([k, t]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</nav>`;
+const ICON = { food: '<path d="M3 12h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8zM9 8c-1-2 1-2 0-4M14 8c-1-2 1-2 0-4"/>', today: '<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>', log: '<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>' };
+const nav = () => `<nav aria-label="메뉴">${[['today', '오늘'], ['food', '식단'], ['log', '기록'], ['me', '내 몸']].map(([k, t]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</nav>`;
 
 /* ---------- workout ---------- */
 const cur = () => S.active.items[S.active.idx];
@@ -1020,6 +1259,53 @@ function chart(p, label, unit = 'kg') {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} 그래프"><path d="M14 122H${W - 10}" stroke="var(--line)"/><path d="M${p.map(q => x(q[0]).toFixed(1) + ' ' + y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--modetext)" stroke-width="2.5" stroke-linejoin="round"/>${p.map(q => `<circle cx="${x(q[0]).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="4" fill="var(--modetext)"/>`).join('')}<text x="${x(e[0]) + 9}" y="${y(e[1]) + 5}" style="font-size:16px;font-weight:700;fill:var(--ink)">${Math.round(e[1] * 10) / 10}${unit}</text><text x="14" y="140">${d(t0)}</text>${t1 !== t0 ? `<text x="${x(t1)}" y="140" text-anchor="middle">${d(t1)}</text>` : ''}<text x="14" y="14">${label} (${unit})</text></svg>`;
 }
 
+/* ---------- food ---------- */
+const D = Food, won = n => Math.round(n).toLocaleString('ko-KR'), fk = () => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - (view.fd || 0)); return D.key(d); };
+const fday = k => S.food.days[k] || {}, mine = () => S.food.mine;
+const qty = e => { const f = D.get(e.id, mine()); if (!f) return ''; const n = Math.round(e.g / f.g * 100) / 100; return f.unit === '100g' || n * 2 % 1 ? Math.round(e.g) + 'g' : n === .5 ? '반 ' + f.unit : n + f.unit + (f.own ? '' : ` · ${Math.round(e.g)}g`); };
+const vt = v => `${won(v.k)}kcal · 단백질 ${v.p}g`;
+/* Energy of the session: the logged one if it is done, otherwise the one planned for today. */
+function burnOf(k) {
+  const act = S.food.act, w = S.profile.weight, h = S.hist.filter(x => D.key(x.date) === k);
+  if (h.length) return h.reduce((a, x) => a + D.burn(x.items.filter(i => i.sets.length).map(i => ({ ex: i.ex, sets: i.sets.length, hi: Math.max(...i.sets.map(s => s.r)), rest: 90 })), w, Math.min(120, x.min || 0), act), 0);
+  const it = S.active?.items.map(i => ({ ...i, sets: i.n })) || plan().items; return D.burn(it, w, C.duration(it), act);
+}
+const trains = k => fday(k).t ?? (S.hist.some(h => D.key(h.date) === k) || (!view.fd && !!S.active) ? 1 : 0);
+const goalOf = k => { const f = S.food, t = trains(k); return { ...D.target(S.profile, { aim: D.aim(S.profile, S.bodylog, f.aim), act: f.act, adj: f.adj, burn: t ? burnOf(k) : 0 }), t }; };
+const meter = (v, max, mark, name) => `<div class="meter" role="img" aria-label="${name} ${Math.round(v / max * 100)}%"><i style="width:${Math.min(100, v / max * 100)}%"></i>${mark ? `<em style="left:${mark / max * 100}%"></em>` : ''}</div>`;
+const AIMS = { cut: '천천히 빼기', keep: '유지', gain: '조금씩 늘리기' }, ACTS = [[1.3, '거의 앉아서'], [1.4, '반반'], [1.55, '몸 쓰는 일']];
+function food() {
+  const k = fk(), d = fday(k), l = d.l || [], v = D.day(d, mine()), g = goalOf(k), left = g.k - v.k, need = Math.max(0, Math.round(g.enough - v.p)), dt = new Date(k + 'T12:00'), f = S.food, a = D.aim(S.profile, S.bodylog, f.aim);
+  const back = new Date(dt); back.setDate(back.getDate() - 1); const y = fday(D.key(back)), w = D.week(f.days, mine(), new Date()), tn = D.tune(S.bodylog, a, f.adjAt, now()), sg = !view.fd && v.k ? D.fill(g.p - v.p, Math.max(0, left)) : [];
+  return `<main><header class="hero"><div class="row"><button class="ico clear" data-a="fd" data-v="1" aria-label="전날">‹</button><b style="flex:1;text-align:center">${view.fd ? '' : '오늘 · '}${dt.getMonth() + 1}월 ${dt.getDate()}일 ${'일월화수목금토'[dt.getDay()]}요일</b><button class="ico clear" data-a="fd" data-v="-1" aria-label="다음 날" ${view.fd ? '' : 'disabled'}>›</button></div>
+  <p class="need"><b>${won(v.k)}</b> / ${won(g.k)}kcal</p>${meter(v.k, g.k, 0, '열량')}
+  <p class="need"><b>${Math.round(v.p)}</b> / ${g.p}g 단백질</p>${meter(v.p, g.p, g.enough, '단백질')}
+  <p class="s" style="margin:10px 0 16px">${left >= 0 ? `${won(left)}kcal 남았어요.` : `${won(-left)}kcal 넘었어요. 굶어서 맞추지 말고 내일 평소대로 드세요.`} ${need ? `단백질은 ${need}g 더 먹으면 충분해요.` : '단백질은 충분해요.'}</p>
+  ${seg('ftrain', [[0, '쉬는 날'], [1, '운동하는 날']], g.t)}<button class="go" data-a="fopen" style="margin-top:0">음식 넣기</button></header>
+  ${l.length ? `<h2>먹은 것</h2><ul>${l.map((e, i) => { const x = D.get(e.id, mine()); return `<li><button class="eat" data-a="fedit" data-v="${i}"><span class="x"><b>${esc(x?.name || '지운 음식')}</b><small>${qty(e)}</small></span><span class="w">${won(D.val(e, mine()).k)}kcal<small>단백질 ${D.val(e, mine()).p}g</small></span></button></li>`; }).join('')}</ul>` : `<p class="warn" style="margin-top:18px">먹은 음식을 고르면 열량과 단백질을 더해서 얼마나 찼는지 보여 드려요. 끼니마다 바로 적는 편이 덜 빠뜨려요.</p>`}
+  ${!l.length && y.l?.length ? `<button data-a="fcopy" style="width:100%;margin-top:10px">전날 먹은 것 그대로 넣기 · ${won(D.day(y, mine()).k)}kcal</button>` : ''}
+  ${sg.length ? `<h2>단백질 채우기</h2><p class="s" style="margin-bottom:8px">누르면 바로 들어가요. 하나만 골라도 돼요.</p>${sg.map(e => `<button class="eat box" data-a="fadd" data-v="${e.id}:${e.g}"><span class="x"><b>${D.BY[e.id].name}</b><small>${qty(e)}</small></span><span class="w">+${D.val(e).p}g<small>${won(D.val(e).k)}kcal</small></span></button>`).join('')}` : ''}
+  ${tn ? `<p class="warn"><b>${tn < 0 ? '4주 동안 거의 안 빠졌어요.' : '4주 동안 너무 빨리 빠졌어요.'}</b> 하루 목표를 150kcal ${tn < 0 ? '낮춰' : '올려'} 볼까요? 밥 반 공기쯤이에요.<button data-a="ftune" data-v="${tn}" style="width:100%;margin-top:8px;background:var(--bg)">150kcal ${tn < 0 ? '낮추기' : '올리기'}</button></p>` : ''}
+  ${w ? `<h2>지난 일주일</h2><p>하루 평균 <b>${won(w.k)}kcal</b>, 단백질 <b>${w.p}g</b> <small>적은 날 ${w.n}일</small></p><p class="s" style="margin-top:4px">하루하루보다 일주일 평균이 중요해요.</p>` : ''}
+  <h2>하루 목표</h2>${seg('faim', Object.entries(AIMS).filter(([x]) => x !== 'cut' || D.canCut(S.profile)), a)}<p class="s" style="margin:12px 0 6px">운동을 뺀 평소 생활</p>${seg('fact', ACTS, f.act)}
+  <p class="s" style="margin-top:12px">가만히 있어도 쓰는 열량이 약 ${won(g.rest)}kcal이에요. 여기에 평소 생활을 더하고${a === 'cut' ? ' 15%를 뺐어요' : a === 'gain' ? ' 10%를 더했어요' : '요'}.${g.t ? ` 오늘은 운동으로 쓰는 약 ${won(burnOf(k))}kcal도 더했어요.` : ''}${f.adj ? ` 체중 변화를 보고 ${f.adj > 0 ? '+' : ''}${f.adj}kcal 조절했어요.` : ''}${g.floor ? ' 가만히 있어도 쓰는 열량보다 낮게는 잡지 않아요.' : ''}</p>
+  ${f.adj ? '<button class="plain" data-a="funtune">조절한 것 되돌리기</button>' : ''}
+  <p class="s" style="margin-top:8px">사람마다 하루 수백 kcal까지 다를 수 있는 어림값이에요. 체중을 일주일에 2~3번 적으면 4주 뒤부터 맞춰 드려요. 음식 값은 평균이라 실제와 다를 수 있어요. 숫자 때문에 먹는 일이 불안해지면 기록을 쉬세요.</p>
+  <button data-a="proof" data-v="식단" style="margin-top:10px">식단 논문 근거</button></main>${nav()}`;
+}
+const often = () => { const n = {}, last = {}; for (const k of Object.keys(S.food.days).sort()) for (const e of S.food.days[k].l || []) { n[e.id] = (n[e.id] || 0) + 1; last[e.id] = e.g; } return Object.keys(n).filter(id => { const f = D.get(id, mine()); return f && !f.off; }).sort((a, b) => n[b] - n[a]).slice(0, 20).map(id => ({ id, g: last[id] })); };
+const mark = e => { const f = D.get(e.id, mine()), v = D.val(e, mine()); return `<li class="pickf"><button class="eat" data-a="fqty" data-v="${e.id}:${e.g}"><span class="x"><b>${esc(f.name)}</b><small>${qty(e)} · ${won(v.k)}kcal</small></span><span class="w">${v.p}g<small>단백질</small></span></button><button class="ico" data-a="fadd" data-v="${e.id}:${e.g}" aria-label="${esc(f.name)} 바로 넣기">+</button></li>`; };
+function foodList() {
+  const q = (sheet.q || '').trim(), one = f => ({ id: f.id, g: f.g });
+  if (q) { const r = D.find(q, mine()); return r.length ? `<ul>${r.map(f => mark(one(f))).join('')}</ul>` : '<p class="s" style="padding:14px 0">찾는 음식이 없어요. 포장지에 적힌 값을 아래에서 직접 넣을 수 있어요.</p>'; }
+  if (sheet.g === 'often') return `<ul>${often().map(mark).join('')}</ul>`;
+  const l = D.LIST.filter(f => f.grp === sheet.g).sort((a, b) => b.p * b.g - a.p * a.g), p = l.map(f => f.p).sort((a, b) => a - b), at = x => Math.round(p[Math.floor((p.length - 1) * x)]);
+  return `<p class="s" style="margin:10px 0 2px"><b>${D.GROUPS[sheet.g]}</b>${josa(D.GROUPS[sheet.g])} 100g에 단백질이 대개 ${at(.2)}~${at(.8)}g이에요. 한 번 먹는 양에 단백질이 많은 순서예요.</p><ul>${l.map(f => mark(one(f))).join('')}</ul>`;
+}
+const josa = t => (t.charCodeAt(t.length - 1) - 0xac00) % 28 ? '은' : '는';
+const qprev = () => vt(D.val({ id: sheet.id, g: sheet.g }, mine()));
+function put(e) { const k = fk(), d = S.food.days[k] = { ...fday(k) }; d.l = [...(d.l || []), e]; S.food.days = D.trim(S.food.days, mine(), now()); buzz(); }
+
 /* ---------- body and settings ---------- */
 const F = [['height', '키 (cm)', 120, 230, 1], ['weight', '몸무게 (kg)', 30, 250, 1], ['age', '나이', 14, 95, 1], ['bf', '체지방률 (%)', 3, 60], ['smm', '골격근량 (kg)', 10, 80]];
 const SEGF = [['armL', '왼팔 (kg)', 1, 9], ['armR', '오른팔 (kg)', 1, 9], ['trunk', '몸통 (kg)', 8, 60], ['legL', '왼다리 (kg)', 3, 22], ['legR', '오른다리 (kg)', 3, 22]];
@@ -1032,7 +1318,7 @@ const form = btn => `<div class="form"><label for="p-sex">성별<select id="p-se
   <label class="w2" for="p-layoff">최근에 쉰 기간<select id="p-layoff" data-p="layoff">${['꾸준히 했어요', '1~4주', '1~3개월', '3개월 넘게'].map((t, i) => `<option value="${i}" ${+(val('layoff') || 0) === i ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
   <details ${SEGF.some(f => val(f[0]) !== '') ? 'open' : ''}><summary>부위별 근육량 (인바디 결과지, 선택)</summary><div class="form">${SEGF.map(field).join('')}</div></details><button class="go" data-a="saveprofile" style="margin-top:14px">${btn}</button>`;
 const welcome = () => `<main><header class="hero"><h1>몸에 맞는 무게로<br>시작할게요</h1><p class="s" style="margin-top:10px">아는 것만 적어도 돼요. 체지방률과 골격근량이 없으면 추정해서 씁니다.</p></header><div style="height:18px"></div>${form('저장하고 시작')}<p style="margin-top:12px"><button class="plain" data-a="backup">백업에서 불러오기</button></p></main>`;
-const PACE = { ok: '좋은 속도예요. 그대로 가세요.', fast: '너무 빨라요. 근육도 같이 빠질 수 있으니 운동하는 날 밥을 반 공기 늘리세요.', slow: '거의 안 빠지고 있어요. 2주 더 이어지면 저녁 밥을 반 공기 줄여 보세요.' };
+const PACE = { ok: '좋은 속도예요. 그대로 가세요.', fast: '너무 빨라요. 근육도 같이 빠질 수 있으니 운동하는 날 밥을 반 공기 늘리세요.', slow: '거의 안 빠지고 있어요. 몸의 물 때문일 수도 있으니 4주까지 지켜보세요. 그래도 그대로면 식단 탭에서 하루 목표를 낮춰 드려요.' };
 function goalView() {
   const g = C.goal(S.profile, S.bodylog); if (!g) return '';
   const p = C.pace(S.bodylog), t = p && (p.kg > 0 ? '+' : '') + p.kg + 'kg', m = g.weeks.map(w => Math.max(1, Math.round(w / 4.35)));
@@ -1099,7 +1385,22 @@ const PROOF = [
     ['허벅지 앞뒤, 밀기와 당기기는 비율로 판정하지 않는다', '허벅지 뒤가 앞의 60%는 돼야 한다는 기준은 부상을 잘 맞히지 못했어요. 비율이 낮은 선수가 더 다친 작은 연구도 있지만, 레슬링 선수 72명과 무릎 수술을 받은 574명에서는 관련이 확인되지 않았어요. 밀기와 당기기는 정해진 정답 비율을 찾지 못했어요. 양쪽을 다 넣되 몇 대 몇이라고 평가하지 않아요.', [['Kellis 2023', 35065297, 1], ['레슬링 선수 2022', 35193657, 1], ['무릎 수술 뒤 2024', 38212594, 1], ['Augustsson 2024', 39195577, 1]]],
     ['자세 교정 운동은 따로 넣지 않았다', '거북목이나 굽은 어깨의 각도는 줄었지만, 통증이나 기능까지 좋아지는지는 확실하지 않아요. 아픈 곳이 있으면 앱보다 진료가 먼저예요.', [['교정 운동 종합 2026', 42210327, 1]]],
   ]],
+  ['식단', [
+    ['먹는 게 7, 운동이 3?', '7대 3이라고 잰 연구는 못 찾았어요. 체중을 빼는 데는 식단의 몫이 더 커요. 운동만 하던 것에 식단을 더하면 1년 뒤 6.3kg쯤, 식단만 하던 것에 운동을 더하면 1.7kg쯤 더 빠졌어요. 근육을 만드는 일은 반대로 운동이 먼저예요. 이 결과는 과체중인 사람들이 주로 걷기를 한 연구예요.', [['Johns 2014', 25257365, 1], ['Morton 2018', 28698222, 1]]],
+    ['가만히 있어도 쓰는 열량', '운동하는 사람 90명을 재서 만든 식이에요. 체지방률을 알면 근육을 넣은 식, 모르면 키와 몸무게를 넣은 식을 써요. 여러 식을 견준 글에서 열에 여덟은 실제의 10% 안에 들었어요. 체지방이 많은 사람은 덜 맞을 수 있어요.', [['ten Haaf 2014', 25275434, 1], ["O'Neill 2023", 37632665, 1]]],
+    ['운동으로 쓰는 열량은 생각보다 적다', '여러 종목을 8~15회씩 하는 근력 운동은 가만히 있을 때의 3.5배, 센 라운드는 7.5배로 계산해요. 가만히 있어도 쓸 몫은 빼고 더해요. 표를 만든 사람들도 한 사람의 정확한 값은 아니라고 했어요.', [['신체활동 목록 2024', 38242596, 1]]],
+    ['단백질: 1kg당 1.6g이면 충분, 앱 목표는 2g', '운동하는 젊은 사람은 1.6g 넘게 먹은 연구에서만 근육 증가가 뚜렷했어요. 늘어난 양은 평균 0.5~0.7kg으로 작아요. 1.6g과 2g을 직접 견준 것은 아니에요. 살을 빼는 동안에는 2.4g이 1.2g보다 나았다는 작은 연구가 있어서 여유 있게 2g으로 잡았어요. 막대의 세로줄이 1.6g이에요.', [['Nunes 2022', 35187864, 1], ['Longland 2016', 26817506]]],
+    ['언제 먹는지보다 하루 전체 양', '운동 바로 앞과 바로 뒤를 견준 연구 5편에서 근육 차이가 없었어요. 한 번에 100g을 먹어도 12시간에 걸쳐 쓰였어요. 다만 그 연구는 하루만 잰 것이고, 유제품 회사 직원이 저자에 있어요.', [['Casuso 2025', 40647175, 1], ['Trommelen 2023', 38118410, 1]]],
+    ['두부와 콩도 단백질로 센다', '근력 운동을 한 연구에서는 동물성과 식물성의 차이가 뚜렷하지 않았어요. 50세 미만에서는 동물성이 0.4kg쯤 유리했어요. 대부분 콩 단백질 가루 연구라 쌀이나 채소의 단백질까지 같다고는 못 해요.', [['Lim 2021', 33670701, 1]]],
+    ['탄수화물은 정답 숫자를 두지 않았다', '한 번에 한 근육을 10세트까지 하면 탄수화물 양에 따른 근력 운동 차이가 거의 없었어요. 라운드처럼 숨찬 운동은 이 연구에 없으니, 운동 전 밥을 굶지는 마세요.', [['Henselmans 2022', 35215506, 1]]],
+    ['많이 먹어 키우기는 권하지 않는다', '8주 동안 체중이 빨리 는 사람일수록 지방이 더 늘었고, 근육이 더 늘었다는 증거는 약했어요. 17명짜리 작은 연구예요.', [['Helms 2023', 37914977, 1]]],
+    ['적는 것은 도움이 되지만 적게 적기 쉽다', '10% 넘게 뺀 사람은 여섯 달째에도 한 달에 21일쯤 적었어요. 부지런한 사람이 잘 적은 것일 수도 있어요. 음식 기록은 실제보다 11~41% 적게 나왔으니 양념과 간식도 넣으세요.', [['Harvey 2019', 30801989, 1], ['Burrows 2019', 31920966, 1]]],
+    ['간단히 적어도 괜찮다', '모두 적은 방식과 간단히 적은 방식에서 효과를 본 연구의 비율이 비슷했어요. 둘을 직접 겨룬 결과는 아니에요.', [['Raber 2021', 34412727, 1]]],
+    ['목표는 4주 넘게 재고 나서 바꾼다', '체중은 몸의 물 때문에 며칠 사이에도 크게 움직여요. 4주 넘게 매일 재야 실제 변화를 어느 정도 알 수 있다는 계산이 있어요.', [['Hall 2011', 21562087]]],
+    ['기록이 부담이 되면 쉰다', '열량 앱을 쓴 남자 가운데 40%쯤이 앱이 먹는 문제에 영향을 줬다고 답했어요. 한 번만 조사한 연구라 앱이 원인인지는 몰라요.', [['Linardon 2019', 30772765]]],
+  ]],
   ['어림값인 것', [
+    ['식단의 활동량 1.3·1.4·1.55배, 15% 줄이기, 10% 늘리기, 150kcal씩 조절하기', '앱이 고른 출발값이에요. 하루 500kcal 넘게 줄이지 않는 것만 Murphy 2022의 결과를 따랐어요. 체중 변화를 보고 고치는 것이 더 정확해요.', []],
     ['첫 무게 계산, 웜업 세트의 비율', '안전하게 시작하려고 정한 값이에요. 두세 번 하면 실제 기록으로 바뀌어요.', []],
     ['첫 3주 동안 양 늘리기', '첫 주는 절반, 둘째 주는 한 세트쯤 적게, 셋째 주부터 원래 양이에요. 첫날부터 무리하지 않게 앱이 정한 순서이고, 이대로 시험한 연구는 없어요.', []],
     ['자전거 3분 세게, 2분 쉬기를 1번에서 3번까지', '일주일에 필요한 시간에 맞춰 앱이 고른 값이에요. 3분을 다 버틴 다음에만 한 번씩 늘려요.', []],
@@ -1122,14 +1423,22 @@ function sheetView() {
     h = head(k === 'swap' ? '다른 운동으로 바꾸기' : '운동 추가') + (k === 'swap' && sheet.live ? `<div class="row" style="margin:6px 0"><span style="flex:1">다음에도 계속 바꾸기</span><button class="chip" data-a="keep" aria-pressed="${!!sheet.keep}">${sheet.keep ? '켜짐' : '꺼짐'}</button></div>` : '') + `<ul>${ids.map(x => `<li class="ex">${Fig.svg(x, .9)}<div style="flex:1"><b>${EXN(x)}</b><small>${C.EX[x].m.join(', ')}</small></div><button data-a="pick" data-v="${x}">선택</button></li>`).join('')}</ul>`;
   }
   if (k === 'edit') h = head(program().days[day()].name + ' 편집') + sheet.items.map((i, n) => `<div class="ed"><div class="row"><b style="flex:1">${EXN(i[0])}</b><button class="ico" data-a="up" data-v="${n}" ${n ? '' : 'disabled'} aria-label="위로">↑</button><button class="ico" data-a="esw" data-v="${n}" aria-label="바꾸기">⇄</button><button class="ico" data-a="rm" data-v="${n}" ${sheet.items.length > 1 ? '' : 'disabled'} aria-label="빼기">×</button></div><div class="g">${[[1, '세트'], [2, '최소'], [3, '최대'], [4, '휴식(초)']].map(([c, t]) => `<label>${t}<input type="text" inputmode="numeric" data-ed="${n}:${c}" value="${i[c]}"></label>`).join('')}</div></div>`).join('') + `<button data-a="add" style="width:100%;margin:14px 0 8px">운동 추가</button><button class="go" data-a="savecustom">저장</button><button class="plain" data-a="reset" style="width:100%;margin-top:6px">기본 루틴으로 되돌리기</button>`;
-  if (k === 'proof') h = head('왜 이렇게 짰나요') + `<p class="s">논문 이름을 누르면 초록이 열려요. "초록만"은 원문을 구하지 못해 요약만 확인한 논문이에요.</p>` + PROOF.map(([t, a]) => `<h2>${t}</h2><ul class="proof">${a.map(([q, w, r]) => `<li><b>${q}</b><p class="s">${w}</p>${r.map(([n, id, full]) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener noreferrer">${n}${full ? '' : ' · 초록만'}</a>`).join('')}</li>`).join('')}</ul>`).join('');
+  if (k === 'proof') h = head('왜 이렇게 짰나요') + `<p class="s">논문 이름을 누르면 초록이 열려요. "초록만"은 원문을 구하지 못해 요약만 확인한 논문이에요.</p>` + PROOF.filter(x => !sheet.only || x[0] === sheet.only).map(([t, a]) => `<h2>${t}</h2><ul class="proof">${a.map(([q, w, r]) => `<li><b>${q}</b><p class="s">${w}</p>${r.map(([n, id, full]) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener noreferrer">${n}${full ? '' : ' · 초록만'}</a>`).join('')}</li>`).join('')}</ul>`).join('');
+  if (k === 'food') { const v = D.day(fday(fk()), mine()), o = often().length;
+    h = head('음식 넣기') + `<p class="s" style="margin-bottom:8px">지금까지 ${vt(v)}</p><input type="text" id="fq" data-fq="1" value="${esc(sheet.q || '')}" placeholder="음식 이름 찾기" aria-label="음식 이름 찾기" autocomplete="off" enterkeyhint="search">
+    <div class="wrap" style="margin-top:10px">${[...(o ? [['often', '자주 먹는 것']] : []), ...Object.entries(D.GROUPS)].map(([g, t]) => `<button class="chip" data-a="fgrp" data-v="${g}" aria-pressed="${!sheet.q && sheet.g === g}">${t}</button>`).join('')}</div><div id="flist">${foodList()}</div><button data-a="fnew" style="width:100%;margin-top:12px">목록에 없는 음식 직접 넣기</button><p class="s" style="margin-top:10px">음식 값은 식품의약품안전처 식품영양성분 자료예요. 고기의 "구운 것"은 익힌 뒤 무게예요.</p>`; }
+  if (k === 'qty') { const f = D.get(sheet.id, mine()), n = Math.round(sheet.g / f.g * 100) / 100;
+    h = head(esc(f.name)) + `<p class="s" style="margin-bottom:10px">${f.own ? '직접 넣은 음식이에요.' : `1${f.unit === '100g' ? '번' : f.unit} = ${f.g}g`}</p><div class="step"><button data-a="fstep" data-v="-1" aria-label="줄이기" ${n <= .5 ? 'disabled' : ''}>−</button><label>${f.unit === '100g' ? `<b class="qn">${Math.round(sheet.g)}</b>g` : `<b class="qn">${n}</b>${f.unit}`}</label><button data-a="fstep" data-v="1" aria-label="늘리기">+</button></div>
+    ${f.own ? '' : `<div class="form"><label class="w2" for="fg">저울로 쟀으면 무게 (g)<input id="fg" data-fg="1" inputmode="decimal" value="${Math.round(sheet.g)}"></label></div>`}<p id="fprev" aria-live="polite" style="text-align:center;font-weight:750;font-size:20px;margin:14px 0">${qprev()}</p>
+    <button class="go" data-a="fsave">${sheet.i === undefined ? '넣기' : '고치기'}</button>${sheet.i === undefined ? (f.own ? '<button class="plain" data-a="foff" style="width:100%;margin-top:8px">목록에서 지우기</button>' : '') : '<button data-a="fdel" style="width:100%;margin-top:8px">이 음식 지우기</button>'}`; }
+  if (k === 'newf') h = head('직접 넣기') + `<p class="s" style="margin-bottom:10px">포장지에 적힌 값을 넣으세요. 한 번 넣으면 다음부터 목록에서 고를 수 있어요.</p><div class="form"><label class="w2" for="nf-n">음식 이름<input id="nf-n" value="${esc(sheet.n || '')}" data-nf="n" maxlength="30" ${bad('nf-n')}>${errOf('nf-n')}</label><label for="nf-k">열량 (kcal)<input id="nf-k" value="${esc(sheet.kc || '')}" data-nf="kc" inputmode="decimal" ${bad('nf-k')}>${errOf('nf-k')}</label><label for="nf-p">단백질 (g)<input id="nf-p" value="${esc(sheet.pr || '')}" data-nf="pr" inputmode="decimal" ${bad('nf-p')}>${errOf('nf-p')}</label></div><button class="go" data-a="fmake" style="margin-top:14px">넣기</button>`;
   if (k === 'backup') h = head('백업') + (S.profile ? `<p class="s">아래 글자를 메모 앱이나 나에게 보내기로 보관하세요.</p><textarea id="bk" readonly>${esc(JSON.stringify(S))}</textarea><button data-a="copy" style="width:100%;margin:8px 0 18px">${Store.isNative ? '파일로 내보내기' : '복사하기'}</button>` : '') + `<label class="s" for="bkin">불러올 백업을 붙여 넣으세요</label><textarea id="bkin"></textarea><button data-a="restore" style="width:100%;margin-top:8px">${sheet.sure ? '한 번 더 누르면 지금 기록을 덮어써요' : '불러오기'}</button>`;
   return `<div class="sheet" data-a="bg"><div role="dialog" aria-modal="true">${h}</div></div>`;
 }
 function draw(keep) {
   const m = $('main'), top = m && keep ? m.scrollTop : 0, st = $('.sheet>div')?.scrollTop || 0; Fig.stop();
   document.body.classList.toggle('mma', (S.active && !view.min ? S.active.mode : view.sum?.h.mode || S.mode) === 'mma');
-  app.innerHTML = (!S.profile ? welcome() : view.bal ? balView() : S.flow && !view.min ? flowView() : view.sum ? summary() : S.active && !view.min ? workout() : tab === 'log' ? log() : tab === 'me' ? me() : today()) + sheetView();
+  app.innerHTML = (!S.profile ? welcome() : view.bal ? balView() : S.flow && !view.min ? flowView() : view.sum ? summary() : S.active && !view.min ? workout() : tab === 'log' ? log() : tab === 'me' ? me() : tab === 'food' ? food() : today()) + sheetView();
   view.pop = view.roll = 0; if (top) $('main').scrollTop = top; const sh = $('.sheet>div'); if (sh) sh.scrollTop = st;
   const f = $('#fig'); if (f) { const s = S.flow && !view.min ? S.flow.steps[S.flow.i] : null; Fig.play(f, view.bal ? 'b_eyes' : s ? s.id : cur().ex, view.bal ? FEET[view.bal.i] : s ? s.side : 0); } window.Show?.fill(); tick();
 }
@@ -1145,7 +1454,7 @@ const ACT = {
   balend() { view.bal = null; tab = 'me'; awake(false); }, balflow() { startFlow('bal', W.balance(S.pain)); },
   fnext() { flowGo(1); return 1; }, fprev() { flowGo(-1); return 1; }, fend() { const f = S.flow, s = f.steps[f.i], sec = f.ready ? 0 : Math.round(s.sec - (f.hold || f.end - now()) / 1000); if (sec > 4) f.done[s.id] = (f.done[s.id] || 0) + Math.min(s.sec, sec); flowEnd(); return 1; },
   fhold() { const f = S.flow; if (f.hold) { f.end = now() + f.hold; f.hold = 0; unlock(); } else f.hold = Math.max(1, f.end - now()); },
-  tab(v) { tab = v; view.month = view.err = view.wt = null; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
+  tab(v) { tab = v; view.month = view.err = view.wt = null; view.fd = 0; }, start() { view.min = 0; startWorkout(); return 1; }, resume() { unlock(); view.min = 0; awake(true); }, pause() { view.min = 1; tab = 'today'; },
   inc(v) { bump(v, 1); }, dec(v) { bump(v, -1); },
   warm() { const i = cur(); i.wd++; buzz(); afterSet(S.active.idx, true); return 1; }, skipwarm() { cur().wd = cur().warm.length; },
   done() { complete(cur().cur.r); return 1; },
@@ -1189,7 +1498,21 @@ const ACT = {
   up(v) { const a = sheet.items; v = +v; [a[v - 1], a[v]] = [a[v], a[v - 1]]; }, rm(v) { sheet.items.splice(+v, 1); }, esw(v) { sheet = { k: 'swap', ex: sheet.items[+v][0], at: +v, back: sheet }; },
   savecustom() { S.custom[program().id + ':' + day()] = sheet.items.map(i => { const [ex, s, lo, hi, r, k] = i, L = C.clamp(Math.round(+lo) || 8, 1, 3600); return [ex, C.clamp(Math.round(+s) || 3, 1, 12), L, C.clamp(Math.round(+hi) || L, L, 3600), C.clamp(Math.round(+r) || 0, 0, 600), k || 0]; }); sheet = null; toast('루틴을 저장했어요.'); },
   reset() { delete S.custom[program().id + ':' + day()]; sheet = null; toast('기본 루틴으로 되돌렸어요.'); },
-  close() { sheet = sheet?.back && sheet.back.k !== 'list' ? sheet.back : null; }, backup() { sheet = { k: 'backup' }; }, proof() { sheet = { k: 'proof' }; },
+  close() { sheet = sheet?.back && sheet.back.k !== 'list' ? sheet.back : null; }, backup() { sheet = { k: 'backup' }; }, proof(v) { sheet = { k: 'proof', only: v }; },
+  fd(v) { view.fd = C.clamp((view.fd || 0) + +v, 0, 59); }, ftrain(v) { const k = fk(); S.food.days[k] = { ...fday(k), t: +v }; }, faim(v) { S.food.aim = v; S.food.adj = 0; S.food.adjAt = 0; }, fact(v) { S.food.act = +v; },
+  ftune(v) { S.food.adj += +v; S.food.adjAt = now(); toast(`하루 목표를 150kcal ${v < 0 ? '낮췄' : '올렸'}어요.`); }, funtune() { S.food.adj = 0; S.food.adjAt = now(); },
+  fopen() { sheet = { k: 'food', g: often().length ? 'often' : 'meat' }; }, fgrp(v) { sheet.g = v; sheet.q = ''; }, fnew() { view.err = null; sheet = { k: 'newf', n: sheet.q, back: sheet }; },
+  fadd(v) { const [id, g] = v.split(':'), e = { id, g: +g }; put(e); toast(`${D.get(id, mine()).name} 넣었어요.`, 'funadd', '되돌리기'); }, funadd() { fday(fk()).l?.pop(); },
+  fqty(v) { const [id, g] = v.split(':'); sheet = { k: 'qty', id, g: +g, back: sheet }; }, fedit(v) { const e = fday(fk()).l[+v]; if (D.get(e.id, mine())) sheet = { k: 'qty', ...e, i: +v }; },
+  fstep(v) { const f = D.get(sheet.id, mine()), h = f.g / 2; sheet.g = Math.max(h, (v > 0 ? Math.floor(sheet.g / h + .001) + 1 : Math.ceil(sheet.g / h - .001) - 1) * h); },
+  fsave() { const e = { id: sheet.id, g: C.clamp(Math.round(sheet.g * 10) / 10 || D.get(sheet.id, mine()).g, 1, 5000) }; if (sheet.i === undefined) { put(e); toast(`${D.get(e.id, mine()).name} 넣었어요.`, 'funadd', '되돌리기'); } else fday(fk()).l[sheet.i] = e; sheet = sheet.back || null; },
+  fdel() { const l = fday(fk()).l, i = sheet.i; view.gone = [fk(), i, l.splice(i, 1)[0]]; sheet = null; toast('지웠어요.', 'fback', '되돌리기'); }, fback() { const [k, i, e] = view.gone || []; view.gone = null; if (e) fday(k).l.splice(i, 0, e); },
+  foff() { const f = mine().find(x => x.id === sheet.id); if (f) f.off = 1; sheet = sheet.back || null; }, fcopy() { const d = new Date(fk() + 'T12:00'); d.setDate(d.getDate() - 1); for (const e of fday(D.key(d)).l || []) put({ ...e }); },
+  fmake() {
+    const n = String(sheet.n || '').trim(), q = x => String(x ?? '').trim() === '' ? NaN : +String(x).replace(',', '.'), kc = q(sheet.kc), pr = q(sheet.pr);
+    if (!n) return fail('nf-n', '이름을 적어 주세요.', 'nf-n'); if (!(kc >= 0 && kc <= 5000)) return fail('nf-k', '0~5000 사이로 적어 주세요.', 'nf-k'); if (!(pr >= 0 && pr <= 300)) return fail('nf-p', '0~300 사이로 적어 주세요.', 'nf-p'); if (pr * 4 > kc * 1.2 + 5) return fail('nf-p', '열량에 비해 단백질이 너무 많아요. 다시 확인해 주세요.', 'nf-p');
+    view.err = null; const id = 'm' + now(); mine().push({ id, name: n, unit: '인분', g: 100, k: kc, p: pr, own: 1 }); put({ id, g: 100 }); toast(`${n} 넣었어요.`, 'funadd', '되돌리기'); sheet = { k: 'food', g: 'often' };
+  },
   async copy() { S.backup = now(); const t = $('#bk').value; if (Store.native({ type: 'export', json: t })) return 1; try { await navigator.clipboard.writeText(t); toast('복사했어요. 메모 앱에 붙여 넣어 두세요.'); } catch { $('#bk').select(); toast('글자를 길게 눌러 복사해 주세요.'); } return 1; },
   restore() { const s = Store.parse($('#bkin').value.trim()); if (!s || !s.profile || !s.hist.every(h => h && h.date > 0 && Array.isArray(h.items) && h.items.every(i => C.EX[i.ex] && Array.isArray(i.sets)))) { toast('백업 글자가 온전하지 않아요. 처음부터 끝까지 복사했는지 확인해 주세요.'); return 1; } if (S.hist.length && !sheet.sure) { const t = $('#bkin').value; sheet.sure = 1; draw(1); $('#bkin').value = t; return 1; } S = fill(s); S.backup = now(); sheet = null; toast('기록을 불러왔어요.'); },
   toggle(v) { S.set[v] = !S.set[v]; }, equip(v) { S.set.noEquip = flip(S.set.noEquip, v); }, mon(v) { const m = view.month || new Date(); view.month = new Date(m.getFullYear(), m.getMonth() + +v, 1); }, all() { view.all = 1; },
@@ -1202,7 +1525,7 @@ const ACT = {
     const first = !S.profile; S.profile = p; S.draft = {}; S.bodylog.push({ date: now(), weight: p.weight, bf: p.bf ?? null, smm: p.smm ?? null, seg: { armL: p.armL, armR: p.armR, legL: p.legL, legR: p.legR } }); if (first) tab = 'today'; else toast('저장했어요. 무게 추천에 바로 반영됩니다.');
   },
 };
-const KEEP = ['pre', 'post', 'fhold', 'putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'askwipe', 'fail', 'backup', 'proof', 'all', 'pid', 'del2', 'savecustom', 'reset'];
+const KEEP = ['ftrain', 'faim', 'fact', 'ftune', 'funtune', 'fopen', 'fgrp', 'fnew', 'fadd', 'funadd', 'fqty', 'fedit', 'fstep', 'fsave', 'fdel', 'fback', 'foff', 'fcopy', 'fmake', 'pre', 'post', 'fhold', 'putback', 'inc', 'dec', 'check', 'cardio', 'logw', 'cond', 'minutes', 'pain', 'day', 'toggle', 'equip', 'mon', 'del', 'up', 'rm', 'keep', 'rir', 'list', 'close', 'swap', 'edit', 'add', 'sure', 'askwipe', 'fail', 'backup', 'proof', 'all', 'pid', 'del2', 'savecustom', 'reset'];
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; document.querySelector('.toast')?.remove(); if (!['askwipe', 'wipe'].includes(a)) view.wipe = 0;
   if (a === 'bg') { if (ev.target !== b) return; sheet = null; return draw(1); }
@@ -1210,7 +1533,9 @@ document.addEventListener('click', async ev => {
   draw(KEEP.includes(a)); if (KEEP.includes(a)) document.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
   if (['inc', 'dec'].includes(a)) document.querySelector(`[data-a=${a}][data-v=${b.dataset.v}]`)?.focus({ preventScroll: true });
 });
-document.addEventListener('input', ev => { const d = ev.target.dataset; if (d.p) S.draft[d.p] = ev.target.value; else if (d.note) S.notes[d.note] = ev.target.value; else if (d.ed) { const [n, c] = d.ed.split(':'); sheet.items[n][c] = ev.target.value; return; } else return; save(); });
+document.addEventListener('input', ev => { const d = ev.target.dataset; if (d.p) S.draft[d.p] = ev.target.value; else if (d.note) S.notes[d.note] = ev.target.value; else if (d.ed) { const [n, c] = d.ed.split(':'); sheet.items[n][c] = ev.target.value; return; }
+  else if (d.fq) { sheet.q = ev.target.value; $('#flist').innerHTML = foodList(); document.querySelectorAll('[data-a=fgrp]').forEach(x => x.setAttribute('aria-pressed', !sheet.q.trim() && x.dataset.v === sheet.g)); return; } else if (d.fg) { const v = parseFloat(ev.target.value.replace(',', '.')); sheet.g = v > 0 ? Math.min(5000, v) : 0; $('#fprev').textContent = qprev(); return; } else if (d.nf) { sheet[d.nf] = ev.target.value; return; }
+  else return; save(); });
 document.addEventListener('change', ev => {
   const d = ev.target.dataset; if (d.in === 'chart') { view.ex = ev.target.value; return draw(1); }
   if (d.in) { const v = parseFloat(ev.target.value.replace(',', '.')), i = cur(); if (v > 0 && v < 1000) i.cur[d.in] = d.in === 'r' ? Math.round(v) : v; save(); draw(1); }
