@@ -1,6 +1,6 @@
 // Opens from the copy on the phone first, so a weak gym signal never blocks it.
 // N changes with every build (tools/build.mjs); a new build is fetched in the background and used the next time the app opens.
-const N = 'today-workout-933a7c9f71', F = ['./', 'icon.png', 'manifest.webmanifest'];
+const N = 'today-workout-59d616d3c2', F = ['./', 'icon.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(N).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('today-workout') && x !== N).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
